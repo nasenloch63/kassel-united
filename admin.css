@@ -101,7 +101,6 @@ body:not(.admin-page) > main {
   width: 42px;
   height: 42px;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 
 .admin-brand small {

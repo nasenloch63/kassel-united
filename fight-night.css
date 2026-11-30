@@ -119,7 +119,6 @@ textarea:focus-visible {
   width: 54px;
   height: 54px;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 
 .back {
@@ -292,7 +291,6 @@ body.fight-page .hero h1 {
   width: 124px;
   height: 124px;
   object-fit: contain;
-  mix-blend-mode: screen;
   opacity: 0.36;
 }
 

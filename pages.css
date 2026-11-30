@@ -85,7 +85,6 @@ button:focus-visible {
   width: 56px;
   height: 56px;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 
 .header .navlinks {
@@ -492,51 +491,138 @@ h1 span {
   font-size: 14px;
 }
 
-/* Sponsors Glass Cards */
+/* Sponsors Brand-Themed Glass Cards */
 .sponsors {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   list-style: none;
   padding: 0;
-  margin: 0 0 68px;
+  margin: 0 0 72px;
 }
 
 .sponsor-card {
-  min-height: 190px;
+  --brand-bg: #141418;
+  --brand-bg-2: #0c0c10;
+  --brand-accent: #ffffff;
+  --brand-accent-2: rgba(255, 255, 255, 0.55);
+  --brand-glow: rgba(255, 255, 255, 0.14);
+  --brand-border: rgba(255, 255, 255, 0.14);
+  --brand-border-hover: rgba(255, 255, 255, 0.36);
+  --brand-pill-bg: rgba(255, 255, 255, 0.06);
+  --brand-pill-hover: rgba(255, 255, 255, 0.16);
+
+  position: relative;
+  overflow: hidden;
+  min-height: 292px;
   min-width: 0;
-  padding: 24px;
+  padding: 22px 22px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.014) 100%);
-  backdrop-filter: blur(20px) saturate(125%);
-  -webkit-backdrop-filter: blur(20px) saturate(125%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 44px rgba(0, 0, 0, 0.4);
-  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), background 0.24s var(--ease);
+  gap: 16px;
+  border: 1px solid var(--brand-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 85% at 50% -12%, var(--brand-glow) 0%, transparent 66%),
+    linear-gradient(160deg, var(--brand-bg) 0%, var(--brand-bg-2) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 48px rgba(0, 0, 0, 0.45);
+  transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+}
+
+.sponsor-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--brand-accent) 35%, var(--brand-accent-2) 65%, transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .sponsor-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.22);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.082) 0%, rgba(255, 255, 255, 0.022) 100%);
+  transform: translateY(-4px);
+  border-color: var(--brand-border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 26px 56px rgba(0, 0, 0, 0.58),
+    0 0 32px -8px var(--brand-glow);
+}
+
+.sponsor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .sponsor-card .number {
   font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: #7c7c82;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--brand-accent);
+  opacity: 0.92;
+}
+
+.sponsor-cat {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-pill-bg);
+  white-space: nowrap;
+}
+
+.sponsor-logo-stage {
+  position: relative;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 50% 50%, var(--brand-glow) 0%, rgba(0, 0, 0, 0.22) 76%),
+    rgba(0, 0, 0, 0.26);
+  overflow: hidden;
+}
+
+.sponsor-logo-stage img {
+  max-width: 100%;
+  max-height: 82px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s var(--ease);
+}
+
+.sponsor-logo-stage img.is-badge {
+  max-height: 86px;
+  border-radius: 16px;
+}
+
+.sponsor-card:hover .sponsor-logo-stage img {
+  transform: scale(1.045);
+}
+
+.sponsor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .sponsor-card h2 {
-  font-size: 16px;
-  line-height: 1.3;
+  font-size: 17px;
+  line-height: 1.25;
   margin: 0;
-  color: #f5f5f3;
+  color: #ffffff;
   overflow-wrap: anywhere;
 }
 
@@ -544,36 +630,37 @@ h1 span {
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #7c7c82;
+  color: rgba(255, 255, 255, 0.56);
 }
 
 .sponsor-bottom {
   margin-top: auto;
+  padding-top: 4px;
 }
 
 .sponsor-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
-  min-height: 36px;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 34px;
 }
 
 .sponsor-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid var(--brand-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  padding: 7px 12px;
+  background: var(--brand-pill-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 7px 13px;
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.2;
-  color: #dcdce0;
+  color: #f0f0f3;
   max-width: 100%;
-  transition: background 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease);
+  transition: background 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.2s var(--ease);
 }
 
 .sponsor-link svg {
@@ -588,9 +675,215 @@ h1 span {
 }
 
 .sponsor-link:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--brand-pill-hover);
+  border-color: var(--brand-accent);
   color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Individual Sponsor Brand Palettes (matched to each brand's Website & Instagram) */
+.sponsor-card[data-brand="crunchy-kebab"] {
+  --brand-bg: #24130a;
+  --brand-bg-2: #120905;
+  --brand-accent: #fe6b00;
+  --brand-accent-2: #fea800;
+  --brand-glow: rgba(254, 107, 0, 0.28);
+  --brand-border: rgba(254, 107, 0, 0.34);
+  --brand-border-hover: rgba(254, 168, 0, 0.72);
+  --brand-pill-bg: rgba(254, 107, 0, 0.12);
+  --brand-pill-hover: rgba(254, 107, 0, 0.26);
+}
+
+.sponsor-card[data-brand="crunchy-kebab-vegan"] {
+  --brand-bg: #0c2113;
+  --brand-bg-2: #07120b;
+  --brand-accent: #68cc39;
+  --brand-accent-2: #00e5a8;
+  --brand-glow: rgba(104, 204, 57, 0.26);
+  --brand-border: rgba(104, 204, 57, 0.32);
+  --brand-border-hover: rgba(104, 204, 57, 0.7);
+  --brand-pill-bg: rgba(104, 204, 57, 0.12);
+  --brand-pill-hover: rgba(104, 204, 57, 0.26);
+}
+
+.sponsor-card[data-brand="34vintage"] {
+  --brand-bg: #18232d;
+  --brand-bg-2: #0d1319;
+  --brand-accent: #c9a76a;
+  --brand-accent-2: #5b7891;
+  --brand-glow: rgba(184, 151, 90, 0.24);
+  --brand-border: rgba(184, 151, 90, 0.32);
+  --brand-border-hover: rgba(201, 167, 106, 0.68);
+  --brand-pill-bg: rgba(184, 151, 90, 0.12);
+  --brand-pill-hover: rgba(184, 151, 90, 0.26);
+}
+
+.sponsor-card[data-brand="kerem-kirali"] {
+  --brand-bg: #18181d;
+  --brand-bg-2: #0a0a0d;
+  --brand-accent: #e5c67a;
+  --brand-accent-2: #d4d4dc;
+  --brand-glow: rgba(229, 198, 122, 0.2);
+  --brand-border: rgba(229, 198, 122, 0.28);
+  --brand-border-hover: rgba(229, 198, 122, 0.65);
+  --brand-pill-bg: rgba(229, 198, 122, 0.1);
+  --brand-pill-hover: rgba(229, 198, 122, 0.24);
+}
+
+.sponsor-card[data-brand="mashies"] {
+  --brand-bg: #2b0d0e;
+  --brand-bg-2: #140707;
+  --brand-accent: #e31c23;
+  --brand-accent-2: #f5c518;
+  --brand-glow: rgba(227, 28, 35, 0.32);
+  --brand-border: rgba(227, 28, 35, 0.36);
+  --brand-border-hover: rgba(240, 74, 47, 0.74);
+  --brand-pill-bg: rgba(227, 28, 35, 0.14);
+  --brand-pill-hover: rgba(227, 28, 35, 0.28);
+}
+
+.sponsor-card[data-brand="wonderwaffel"] {
+  --brand-bg: #260c21;
+  --brand-bg-2: #110913;
+  --brand-accent: #e018ad;
+  --brand-accent-2: #30b4b1;
+  --brand-glow: rgba(204, 4, 154, 0.3);
+  --brand-border: rgba(204, 4, 154, 0.36);
+  --brand-border-hover: rgba(48, 180, 177, 0.72);
+  --brand-pill-bg: rgba(204, 4, 154, 0.14);
+  --brand-pill-hover: rgba(48, 180, 177, 0.26);
+}
+
+.sponsor-card[data-brand="take-a-piz"] {
+  --brand-bg: #26160d;
+  --brand-bg-2: #120c09;
+  --brand-accent: #fdd227;
+  --brand-accent-2: #d65246;
+  --brand-glow: rgba(253, 210, 39, 0.24);
+  --brand-border: rgba(253, 210, 39, 0.32);
+  --brand-border-hover: rgba(253, 210, 39, 0.72);
+  --brand-pill-bg: rgba(214, 82, 70, 0.15);
+  --brand-pill-hover: rgba(253, 210, 39, 0.26);
+}
+
+.sponsor-card[data-brand="zin-tenur"] {
+  --brand-bg: #25170e;
+  --brand-bg-2: #130b07;
+  --brand-accent: #e8a444;
+  --brand-accent-2: #d96b30;
+  --brand-glow: rgba(232, 164, 68, 0.26);
+  --brand-border: rgba(232, 164, 68, 0.32);
+  --brand-border-hover: rgba(232, 164, 68, 0.68);
+  --brand-pill-bg: rgba(217, 107, 48, 0.13);
+  --brand-pill-hover: rgba(232, 164, 68, 0.26);
+}
+
+.sponsor-card[data-brand="less-money"] {
+  --brand-bg: #1e131b;
+  --brand-bg-2: #100c10;
+  --brand-accent: #e82097;
+  --brand-accent-2: #e3e3e3;
+  --brand-glow: rgba(218, 20, 139, 0.28);
+  --brand-border: rgba(218, 20, 139, 0.34);
+  --brand-border-hover: rgba(232, 32, 151, 0.74);
+  --brand-pill-bg: rgba(218, 20, 139, 0.13);
+  --brand-pill-hover: rgba(218, 20, 139, 0.28);
+}
+
+.sponsor-card[data-brand="royal-donuts"] {
+  --brand-bg: #281120;
+  --brand-bg-2: #140911;
+  --brand-accent: #f4669b;
+  --brand-accent-2: #f5c842;
+  --brand-glow: rgba(244, 102, 155, 0.28);
+  --brand-border: rgba(244, 102, 155, 0.34);
+  --brand-border-hover: rgba(245, 200, 66, 0.7);
+  --brand-pill-bg: rgba(244, 102, 155, 0.13);
+  --brand-pill-hover: rgba(244, 102, 155, 0.28);
+}
+
+.sponsor-card[data-brand="levels"] {
+  --brand-bg: #1f0a21;
+  --brand-bg-2: #0d0a1a;
+  --brand-accent: #f0168c;
+  --brand-accent-2: #2b7cff;
+  --brand-glow: rgba(229, 0, 125, 0.32);
+  --brand-border: rgba(229, 0, 125, 0.38);
+  --brand-border-hover: rgba(43, 124, 255, 0.74);
+  --brand-pill-bg: rgba(229, 0, 125, 0.14);
+  --brand-pill-hover: rgba(229, 0, 125, 0.28);
+}
+
+.sponsor-card[data-brand="machete-13"] {
+  --brand-bg: #1e0d0f;
+  --brand-bg-2: #0c0809;
+  --brand-accent: #ef4444;
+  --brand-accent-2: #d6d0c6;
+  --brand-glow: rgba(220, 38, 38, 0.28);
+  --brand-border: rgba(220, 38, 38, 0.34);
+  --brand-border-hover: rgba(239, 68, 68, 0.72);
+  --brand-pill-bg: rgba(220, 38, 38, 0.13);
+  --brand-pill-hover: rgba(220, 38, 38, 0.28);
+}
+
+.sponsor-card[data-brand="goekis"] {
+  --brand-bg: #26160b;
+  --brand-bg-2: #140d08;
+  --brand-accent: #f56a12;
+  --brand-accent-2: #f5a623;
+  --brand-glow: rgba(245, 106, 18, 0.3);
+  --brand-border: rgba(245, 166, 35, 0.36);
+  --brand-border-hover: rgba(245, 166, 35, 0.76);
+  --brand-pill-bg: rgba(245, 106, 18, 0.14);
+  --brand-pill-hover: rgba(245, 166, 35, 0.28);
+}
+
+.sponsor-card[data-brand="lolas"] {
+  --brand-bg: #250d15;
+  --brand-bg-2: #12070b;
+  --brand-accent: #d4af6a;
+  --brand-accent-2: #b8294a;
+  --brand-glow: rgba(166, 28, 60, 0.32);
+  --brand-border: rgba(212, 175, 106, 0.32);
+  --brand-border-hover: rgba(212, 175, 106, 0.72);
+  --brand-pill-bg: rgba(166, 28, 60, 0.18);
+  --brand-pill-hover: rgba(212, 175, 106, 0.25);
+}
+
+.sponsor-card[data-brand="casa-manolo"] {
+  --brand-bg: #26120c;
+  --brand-bg-2: #130a07;
+  --brand-accent: #e5a93b;
+  --brand-accent-2: #c83e2b;
+  --brand-glow: rgba(200, 62, 43, 0.3);
+  --brand-border: rgba(229, 169, 59, 0.32);
+  --brand-border-hover: rgba(229, 169, 59, 0.72);
+  --brand-pill-bg: rgba(200, 62, 43, 0.16);
+  --brand-pill-hover: rgba(229, 169, 59, 0.25);
+}
+
+.sponsor-card[data-brand="haze-chill"] {
+  --brand-bg: #231b13;
+  --brand-bg-2: #110e0c;
+  --brand-accent: #eab664;
+  --brand-accent-2: #d8b878;
+  --brand-glow: rgba(234, 182, 100, 0.26);
+  --brand-border: rgba(216, 184, 120, 0.34);
+  --brand-border-hover: rgba(234, 182, 100, 0.74);
+  --brand-pill-bg: rgba(216, 184, 120, 0.13);
+  --brand-pill-hover: rgba(234, 182, 100, 0.26);
+}
+
+.sponsor-card[data-brand="cocobar"] {
+  --brand-bg: #151422;
+  --brand-bg-2: #0a0a12;
+  --brand-accent: #f7d67c;
+  --brand-accent-2: #0ac2ff;
+  --brand-glow: rgba(10, 194, 255, 0.22);
+  --brand-border: rgba(247, 214, 124, 0.36);
+  --brand-border-hover: rgba(247, 214, 124, 0.76);
+  --brand-pill-bg: rgba(247, 214, 124, 0.12);
+  --brand-pill-hover: rgba(10, 194, 255, 0.22);
 }
 
 /* CTA Glass Card */
@@ -765,7 +1058,8 @@ dialog::backdrop {
 
 @media (max-width: 1000px) {
   .sponsors {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .wrap {
@@ -911,14 +1205,24 @@ dialog::backdrop {
   }
 
   .sponsors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .sponsor-card {
-    min-height: 165px;
-    padding: 16px 13px;
-    border-radius: 16px;
+    min-height: auto;
+    padding: 18px 16px;
+    border-radius: 18px;
+    gap: 14px;
+  }
+
+  .sponsor-logo-stage {
+    height: 104px;
+    padding: 14px 16px;
+  }
+
+  .sponsor-logo-stage img {
+    max-height: 72px;
   }
 
   .cta {

@@ -56,7 +56,6 @@ summary:focus-visible {
 .header .brand-logo {
   width: 58px;
   height: 58px;
-  mix-blend-mode: screen;
 }
 
 .header .brand-name {
@@ -929,7 +928,6 @@ summary:focus-visible {
 .footer .brand-logo {
   width: 56px;
   height: 56px;
-  mix-blend-mode: screen;
 }
 
 .footer-links {
