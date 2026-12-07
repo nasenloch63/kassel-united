@@ -87,13 +87,130 @@ export const SEED_KNOWN_DRIVE_IDS = [
   '1rbo5h1Yuvie0XQOb9UWvLI8oifQgygqC',
   '1077__0YeELYOFRBmfAGdTcefcBdDOAxa',
   '1FF4fF4aShRwI8a15R702YJmkvwAabw8L',
-  '1QrV1EdaeOUt6ZVOYpFAWKgQqEc5KohTp'
+  '1QrV1EdaeOUt6ZVOYpFAWKgQqEc5KohTp',
+  // 06.12.2026 Drive folder IDs (curated + unselected/duplicates)
+  '1XSsKTLcoURhcW4jAR0AO3zt4iyv_aPfP',
+  '1NZPfAgf39S0Eeiu7iqqugVAun4j1NKHh',
+  '1Qnj9QSy9Y0rfeDRIEtTkb-LdN2dnJXE7',
+  '1zgj1XXJsQd09zq3c9sUYSV7kpLubRA4d',
+  '1iprUUeB3rXnzrQQWNEMcyj4fPe8Op_Cd',
+  '1LeVfxfjGbpuDM1MY1w0ahFxkSQIdUbru',
+  '1C0uH-prU__FBiri3kUFnMMOQuLvwEn99',
+  '1aQNzUv7EkNcrFmSG4sWTIycqRNWx5vzB',
+  '1Lt0CgiIN2CAwv2NNDu5F0acXgujpi0GR',
+  '1PEwlBRAW1WkcshrYL0cSrD8vek7JT9Ng',
+  '1q9lfBwBrlG91Us0sc8ROyQ8gwWXImknH',
+  '1AAb1didCVNci0xHQXzHDBDDV15sIBqpU',
+  '1AXp5QhaFb8Nw2Q4Mz333qrDO7SJupFtu',
+  '1JI9wSttV09qOpqds41caH6I_VGZRWNCI',
+  '1pmM2QnBIyCu6vza0PfKctRJsF5yr764_',
+  '1vDYrtVdfa2ZJpFO6J7monaN5-ReW9MjK',
+  '1O86HhV1-uArkIkvrgU_P8Gx9jxxWduzX',
+  '1gO05jFzkaE3O4tE8ElJ-R8-Xna1dhP1J',
+  '1AjVhFC_7mC4vZU9OH8NtA92UTitqqFaN',
+  '1gi7DuvR6FL6xUVuUjMAbeHyPvXy69oJx',
+  '15fNbVM8VXvJRCTdtmFjIErV_Ksp5042T',
+  '1vDgHOFY-6sOpNy0Dqzm9ahJerXdNr90x',
+  '1W-hPCj9ZA2xivYBthHAf5HRyYsNTuw4c',
+  '1gi4E-FsE1KwKDEweQc-kFrAXUdmIr3Bc',
+  '1bhA2kQq4AoLgNNmQ-BTEqz8T9d-TBYGn',
+  '1Zzp4QlhsSWbi2EynyH3wKeDw49MnB5m5',
+  '1lE0zG48O_AAZJbnomX7l1A4J7wUrE6Ot',
+  '19l5vrrWwAEnyjVI6-fSObZx-KT_sEoRF',
+  '1D-Xau0yA_S2whFR1bTJLjtc1AmwF961Y',
+  '13py12AkBWo1yRT5OkomJubHlQpZ16oRn',
+  '1qHnQotgvJF0ARJ-79F2AgO-QG87UR-Po',
+  '19NIg779OgV_LHlR3xCUfpt-mdWSODDOs',
+  '1CLe29Fbm1VtVe1rFaDfnAZWoXP0XjKAB',
+  '1drvqCnKCit_IG7VQKLeibnCogKQR8kKb',
+  '1OfHpFBT165rcWQ97VbZIXxFBQIz5m8-P',
+  '1MzshBy5glcJMz5t49n4An5z3jSbF4I3N',
+  '1tMEeFKSKohQg2tUfV1Kb2uu9Mv6fZGZK',
+  '1ivlHP_QW_cVcmDgj4toZBi-YlTeTfivF',
+  '1-YEaYix-5e03N5XbjHoixslPalqqywgE',
+  '1ucWw6MIOYKklw2JJVMj1KrVF822WBfCF',
+  '1Y5NgrQoh68JJWNFX9tDlH5ehVc_oO-Oa',
+  '1ZszVky4o-vSkCpVSyIhL5LR_LPrFDWYf',
+  '1bZ6a_WAZn0Eq_Q4DZecRjDWSvSXCGokL',
+  '1Ae6ySk9KHWLR4H5Q8A0wJeCfJcqlQPTM',
+  '1J4iAFuYeT_PBAr2cA2FjTHyRPfofVOk3',
+  '1OwK6vmOnfVC_5C7QvrzsniEm6wwJWqi6',
+  '1GmwKOJZyI-8sX9b4yWBBJEw5gW_sWdk7',
+  '1vW6AZrj5i9zpXZGlq3uzvcGhP7wgc6Gs',
+  '1DjSlVyBQ4VgCqNdzX0Vy3a5Xb4v8Hi8m',
+  '1Za0P-E-DYtVeYX7RNgEExBv-qU-SSCIN',
+  '1U3x2bXrpmyAzzgSof1Y-qg0_NixF3eGo',
+  '1MahFxqcsmAAvrua6yB-vL7wTOw0N1jwX',
+  '1ilVS9gNbEIkp4IWYwwxE5OX3KgdR33xZ',
+  '1jEo6iRpjJVjqMHYJfLXfbbCmaQLXTvxC',
+  '1MWDdjhk89Kc40ZOZN0PQqszj0261eezh',
+  '19mf5VJTL5YkAUXh7OXZ8uLN8O3-ITAe9',
+  '1qF6TBi2wqNLLTOjXbYAfVassYcZ2z5l3',
+  '1ynizHQfImXhz15BbmACJxDKBqE0a1IyN',
+  '1HJtmzkle5F1xZMw5JuKOYI9gva_spkpg',
+  '17qMh-9FGuoQBKS1DOtSXqScWfsavTBxK',
+  '1fpLK7mqC1sQUAYPN0cznzW46zGlQ2JUd',
+  '1hnNnOIe7nFGwG9UySQrdtM8YgK4hwENS',
+  '1atgx7cXe2n2mgNs5pWCgreDjeVRJ9BgO',
+  '1XGg_s5_SnkOiPqhYQwCjo-g6ich-To7i',
+  '1ROiiGLHUC4fpWlirXqx-OFF5nepm0TDa',
+  '1SmgwMcMyhHasXt4U1lkC_1QAlLJyyEF4',
+  '1fWoBkzdc26PjXhG8A58Zi-HJ8kjxDPS_',
+  '1XCu8BarwgHhJ45rpkKJVNIIA4qOKp_1e',
+  '1wRzFUDtWUgNfuv7ULz4egxDlXAb6tniQ',
+  '1-M-eGD3vULZ2qAUuGa1DpNmunxhOr3DR',
+  '1An7BirIfUPjIg9FUY7UEJTbqqBFrtGqw',
+  '1HBh9pV7M-ImJj8tIdSj0eFBKccXzJGlz',
+  '15Z1VZy6jZJNjLHaz-Xt2aDwROPFL_Z6Q',
+  '1EaCt0a4VihrCnbVr592zZfO_1rzc1L31',
+  '1TXyDtUpSaIOf6_7zEQxlO7os7tNukzc2',
+  '1fyEAMdv8WJJ-PLRMEIx1DM7QpxFNSHJD',
+  '1VDJEp1MDNRbHuX72CgztDAijAa-Q72Hu',
+  '1NQb8T4Hd4nqqwJmbCBqqai2nFrYNsZFV',
+  '1JgUr8J805jW9Dp-HsLPDZ2D9eEAltlfF',
+  '1XBQoDcC2ZjLJchdTe1nzBtJqYOC2Zu4L',
+  '1ndLMgUFaLuP0H9-hgxCLC9hfTUhCH3aI',
+  '1F6bcJ6T2K0fkYcZc1YoP2pez6LF4wKz_',
+  '1hAvtp8sGZe3jgslssNpWiUDG5kJEoNCZ',
+  '1seihCLxRMUF5SXoF9dTrdT1AQf9tbgrO',
+  '15gINOJ1Jsz0H8sEqCXpdjR2x7guzX5T5',
+  '1-W4SpwQWrMtoAPRDuo7NiqTxUeJmTZVQ',
+  '1yTsA1jPOMtmxcU3pwwy19XxAoVHJiC11',
+  '1wMp4PvO7br79UYPcny9DGbowY-kNGHKt',
+  '1ZiQLojUZzLBJhR0upilFG13ByrEQEY3M',
+  '1_zvNNhSAj3qk0XKboD3psVcY617jx6hJ',
+  '1kn8kzFI3ffrJYg8sADx5TYafHWPMcDoZ',
+  '1yceQOH9SBh7KrUHPoPYoL7zAdBzPvvdE',
+  '1_TYIs5aUiUpioX4PXjXIRszQPkDbhuKb',
+  '1-yxixkTMDw2qVg_dbNxQGheBO_u36u4z',
+  '1rRh6IQNoKUT_WtQODaqrHqek3MHsOt0k',
+  '1Eo2T2mTzbcC2j5o06Db6BrpmORtLekb8',
+  '1MWCxc6EDVG2_cGypg2MtqByHw3Rf-clu',
+  '1G_rntuiJOYbDoHxibVGt3ULN0gihIZMM',
+  '1JQHAAfz274za51JoVrNS4PZUc9ZYFf6r',
+  '1pcqcHvheFIt0rT5dIeclM2Sv92vzwXmu',
+  '1wItrtlCzcbLJ_6nDDt91-ur6Lgmf6T0W',
+  '15BUxBq7S1UNOa6IIEQStSCNV4XQDqZGU',
+  '1NR0fyQ_h-MHdq3ars_xVGdOZN_jJ7rdI',
+  '13zVlzbNDpoBW4clxCiBdLa5rCFGmCVQk',
+  '1RToVZ6QhX-swvNxp11Gqe8mzF1LGMSJ3',
+  '12Ye8gpfHZO6eeZm-_6YrXQOsdJwB5arW',
+  '15QLEHvzwzZO3RWPGgdocaUbDeXj70Xl4',
+  '1Za8qF2GDQTJBDSpul2MjJuFfUp2mwLYs',
+  '1k-w7KVdRtBxSq9nViIqj5whJcm9sGza6',
+  '1G5xcVMOCR1ZrMQq6IkK7uvKN8CqvOuOP',
+  '1-X7gcAI2DbJH1g_hOU8TyB9yNrjpNUmr',
+  '1aY2P_LJ3Wjc1UsYqVRJOc1uPLd6ZP5pI',
+  '1ISJ_609I-pYusLKDslhUmCdnll5r7ZuU',
+  '1SgA9h4QAjLY7hgCgu4aGCJgB9Pv_9EV4',
+  '1ZWl54DnAC4b1UCfeKtBRqHx_16ENDQza',
+  '1011y5OmFG-w-a0SS99pfYAL80b9hga6w'
 ];
 
 export function defaultCmsState() {
   return {
-    version: 2,
-    updatedAt: '2026-11-26T15:15:00.000Z',
+    version: 3,
+    updatedAt: '2026-12-07T08:05:00.000Z',
     runBanner: {
       title: 'Diesen Sonntag dabei?',
       specialNote: '',
@@ -105,6 +222,10 @@ export function defaultCmsState() {
     ignoredDriveIds: [...SEED_KNOWN_DRIVE_IDS],
     lastDriveSync: null,
     days: [
+      {
+        date: '2026-12-06',
+        title: 'Sonntagslauf · Nikolaus-Lauf an der Orangerie'
+      },
       {
         date: '2026-11-22',
         title: 'Sonntagslauf · Hessenschau zu Besuch'
@@ -119,6 +240,171 @@ export function defaultCmsState() {
       }
     ],
     media: [
+      {
+        id: 'run-0612-01',
+        driveId: '1VDJEp1MDNRbHuX72CgztDAijAa-Q72Hu',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-01-1600.webp',
+        thumb: '/galerie/run-0612-01-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Gemeinsam unterwegs in der Karlsaue'
+      },
+      {
+        id: 'run-0612-02',
+        driveId: '1XCu8BarwgHhJ45rpkKJVNIIA4qOKp_1e',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-02-1600.webp',
+        thumb: '/galerie/run-0612-02-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Volle Energie auf der Sonntagsrunde'
+      },
+      {
+        id: 'run-0612-v01',
+        driveId: '1iprUUeB3rXnzrQQWNEMcyj4fPe8Op_Cd',
+        type: 'video',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-v01.mp4',
+        poster: '/galerie/run-0612-v01-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Gemeinsam loslaufen durch die Karlsaue'
+      },
+      {
+        id: 'run-0612-03',
+        driveId: '1OwK6vmOnfVC_5C7QvrzsniEm6wwJWqi6',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-03-1600.webp',
+        thumb: '/galerie/run-0612-03-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Challenge vor dem Schloss Orangerie'
+      },
+      {
+        id: 'run-0612-04',
+        driveId: '1gi7DuvR6FL6xUVuUjMAbeHyPvXy69oJx',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-04-1600.webp',
+        thumb: '/galerie/run-0612-04-640.webp',
+        width: 1237,
+        height: 2200,
+        caption: 'Gemeinsame Liegestütz-Challenge in der Allee'
+      },
+      {
+        id: 'run-0612-v02',
+        driveId: '1pmM2QnBIyCu6vza0PfKctRJsF5yr764_',
+        type: 'video',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-v02.mp4',
+        poster: '/galerie/run-0612-v02-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Sprint durch die Heckenallee an der Orangerie'
+      },
+      {
+        id: 'run-0612-05',
+        driveId: '1seihCLxRMUF5SXoF9dTrdT1AQf9tbgrO',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-05-1600.webp',
+        thumb: '/galerie/run-0612-05-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Die Laufgruppe im Park der Karlsaue'
+      },
+      {
+        id: 'run-0612-06',
+        driveId: '1ilVS9gNbEIkp4IWYwwxE5OX3KgdR33xZ',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-06-1600.webp',
+        thumb: '/galerie/run-0612-06-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Warm-up & Teamgeist vor dem Lauf'
+      },
+      {
+        id: 'run-0612-v03',
+        driveId: '1gO05jFzkaE3O4tE8ElJ-R8-Xna1dhP1J',
+        type: 'video',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-v03.mp4',
+        poster: '/galerie/run-0612-v03-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Gemeinsame Challenge in der Karlsaue'
+      },
+      {
+        id: 'run-0612-07',
+        driveId: '17qMh-9FGuoQBKS1DOtSXqScWfsavTBxK',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-07-1600.webp',
+        thumb: '/galerie/run-0612-07-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Die Crew auf dem Weg entlang des Auedamms'
+      },
+      {
+        id: 'run-0612-08',
+        driveId: '1SmgwMcMyhHasXt4U1lkC_1QAlLJyyEF4',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-08-1600.webp',
+        thumb: '/galerie/run-0612-08-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Gemeinsam im Tempo durch Kassel'
+      },
+      {
+        id: 'run-0612-v04',
+        driveId: '1D-Xau0yA_S2whFR1bTJLjtc1AmwF961Y',
+        type: 'video',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-v04.mp4',
+        poster: '/galerie/run-0612-v04-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Die ganze Crew vor dem Schloss Orangerie'
+      },
+      {
+        id: 'run-0612-09',
+        driveId: '1yceQOH9SBh7KrUHPoPYoL7zAdBzPvvdE',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-09-1600.webp',
+        thumb: '/galerie/run-0612-09-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Treffpunkt-Stimmung am Schloss Orangerie'
+      },
+      {
+        id: 'run-0612-10',
+        driveId: '1JgUr8J805jW9Dp-HsLPDZ2D9eEAltlfF',
+        type: 'photo',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-10-1600.webp',
+        thumb: '/galerie/run-0612-10-640.webp',
+        width: 1600,
+        height: 2133,
+        caption: 'Lächeln und Tempo auf der Zielgeraden'
+      },
+      {
+        id: 'run-0612-v05',
+        driveId: '1NZPfAgf39S0Eeiu7iqqugVAun4j1NKHh',
+        type: 'video',
+        day: '2026-12-06',
+        src: '/galerie/run-0612-v05.mp4',
+        poster: '/galerie/run-0612-v05-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Unterwegs auf der Sonntagsrunde'
+      },
       {
         id: 'run-2211-01',
         driveId: '1TJjJJdS9kOVPGJSFYqBFKiEMSlN7N_zF',
@@ -507,9 +793,25 @@ function normalizeCms(raw) {
     }
   }
 
+  // Auto-upgrade v2 stored CMS state once to include the curated 06.12.2026 run photos & videos
+  if ((raw.version || 1) < 3) {
+    if (!days.some(d => d.date === '2026-12-06')) {
+      days.push({ date: '2026-12-06', title: 'Sonntagslauf · Nikolaus-Lauf an der Orangerie' });
+    }
+    const existingIds = new Set(media.map(m => m.id));
+    const existingDriveIds = new Set(media.map(m => m.driveId).filter(Boolean));
+    const newSeedItems = seed.media.filter(
+      m => m.day === '2026-12-06' && !existingIds.has(m.id) && (!m.driveId || !existingDriveIds.has(m.driveId))
+    );
+    if (newSeedItems.length) media.unshift(...newSeedItems);
+    for (const id of SEED_KNOWN_DRIVE_IDS) {
+      if (!ignoredDriveIds.includes(id)) ignoredDriveIds.push(id);
+    }
+  }
+
   days.sort((a, b) => b.date.localeCompare(a.date));
   return {
-    version: 2,
+    version: 3,
     updatedAt: raw.updatedAt || seed.updatedAt,
     runBanner,
     driveFolders,
@@ -538,7 +840,7 @@ export async function readCmsState() {
 }
 
 export async function writeCmsState(nextState) {
-  const normalized = normalizeCms({ ...nextState, version: 2, updatedAt: new Date().toISOString() });
+  const normalized = normalizeCms({ ...nextState, version: 3, updatedAt: new Date().toISOString() });
   const serialized = JSON.stringify(normalized);
   if (process.env.DATABASE_URL) {
     await ensurePgCmsTables();
