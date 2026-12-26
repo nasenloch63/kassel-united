@@ -77,6 +77,19 @@
   }
 
   document.querySelectorAll('[data-registration]').forEach(form => {
+    if (form.dataset.registration==='run') {
+      fetch('/stempelkarte/api/card').then(r=>r.ok?r.json():null).then(card=>{
+        if (!card?.alias) return;
+        const label=document.createElement('label');
+        label.className='check-label';
+        const box=document.createElement('input');
+        box.type='checkbox'; box.name='linkCard'; box.value=card.alias;
+        const text=document.createElement('span');
+        text.textContent='Meine Stempelkarte @'+card.alias+' für den QR-Check-in bei diesem Lauf verknüpfen';
+        label.append(box,text);
+        form.elements.privacy.closest('label').before(label);
+      }).catch(()=>{});
+    }
     const contact = form.querySelector('#contact-hint');
     const contacts = contact ? [form.elements.email, form.elements.instagram] : [];
     const contactHelp = contact?.textContent;
@@ -115,7 +128,7 @@
       form.setAttribute('aria-busy', 'true');
       status.textContent = 'Anmeldung wird gespeichert …';
       try {
-        const response = await fetch('/api/registration?action=register', {
+        const response = await fetch(body.linkCard?'/stempelkarte/api/run-register?action=register':'/api/registration?action=register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)

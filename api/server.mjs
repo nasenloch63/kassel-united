@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {linkedCard} from './checkin.mjs';
 import card from '../run-card/server.cjs';
 import registration from './registration.mjs';
 import cms from './cms.mjs';
@@ -27,6 +28,10 @@ const hosts = new Set([new URL(KU_ORIGIN).host, 'www.kassel-united.de']);
 function api(req,res) {
   const path = req.url.split('?')[0];
   if (hosts.has(req.headers.host)) {
+    if (path === '/stempelkarte/api/run-register') {
+      req.card = linkedCard(getSqlite(),req);
+      return registration(req,res);
+    }
     if (path === '/api/registration') return registration(req,res);
     if (path === '/api/cms') return cms(req,res);
   }
@@ -34,9 +39,11 @@ function api(req,res) {
   res.end('{"error":"Nicht gefunden"}');
 }
 
-card({
+const server = card({
   file: join(KU_DATA, 'run-card.sqlite'),
   admin: process.env.KU_ADMIN_PASSWORD || secret('admin.txt'),
   origin: KU_ORIGIN,
   api
-}).listen(Number(PORT), '127.0.0.1');
+});
+getSqlite().prepare('ATTACH DATABASE ? AS cards').run(join(KU_DATA,'run-card.sqlite'));
+server.listen(Number(PORT), '127.0.0.1');

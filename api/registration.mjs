@@ -1,3 +1,5 @@
+import {checkIn,berlinDay} from './checkin.mjs';
+import {getSqlite} from './_shared.mjs';
 import { createHmac, randomBytes, randomInt, randomUUID, scryptSync } from 'node:crypto';
 import {
   authenticated,
@@ -107,7 +109,9 @@ export default async function handler(req, res) {
       if (!authenticated(req)) fail('Bitte anmelden.', 401);
       const state = JSON.parse(await readRegistrationStateRaw());
       const reqRun = url.searchParams.get('run');
+      const today = berlinDay();
       const runSet = new Set([activeRun]);
+      if (new Date(today).getUTCDay()===0) runSet.add(today);
       for (const r of state.registrations) {
         if (r.kind === 'run' && isIsoDate(r.event)) runSet.add(r.event);
       }
@@ -121,7 +125,7 @@ export default async function handler(req, res) {
         draw: state.draws[selectedRun] || null,
         draws: state.draws || {},
         run: selectedRun,
-        activeRun,
+        activeRun, today,
         availableRuns
       });
     }
@@ -169,6 +173,11 @@ export default async function handler(req, res) {
       if (b.website) fail('Anmeldung konnte nicht verarbeitet werden.');
       const r = validate(b, activeRun);
       if (r.kind === 'run') {
+        if (b.linkCard) {
+          if (!req.card || req.card.alias!==b.linkCard) fail('Karte erneut öffnen oder Verknüpfung abwählen.',409);
+          r.cardId=req.card.id;
+          r.cardAlias=req.card.alias;
+        }
         const cms = await readCmsState().catch(() => null);
         if (cms?.runBanner?.registrationOpen === false) {
           fail('Die Anmeldung für diesen Lauf ist aktuell pausiert.', 409);
@@ -182,6 +191,8 @@ export default async function handler(req, res) {
         ) {
           fail('Für diesen Kontakt liegt bereits eine Anmeldung vor.', 409);
         }
+        if (r.cardId && s.registrations.some(x=>x.event===r.event && x.cardId===r.cardId))
+          fail('Diese Karte ist für diesen Lauf schon angemeldet.',409);
         s.registrations.push(r);
       });
       return send(201, { ok: true, run: r.event });
@@ -189,12 +200,15 @@ export default async function handler(req, res) {
 
     if (!authenticated(req)) fail('Bitte anmelden.', 401);
 
+    if (action === 'checkin') return send(200,checkIn(getSqlite(),b));
+
     if (action === 'attendance') {
       const runDate = isIsoDate(b.run) ? b.run : activeRun;
       await mutateRegistrationState(s => {
         if (s.draws[runDate]) fail('Teilnahme nach der Ziehung gesperrt.', 409);
         const r = s.registrations.find(x => x.id === b.id && x.kind === 'run' && x.event === runDate);
         if (!r) fail('Anmeldung nicht gefunden.', 404);
+        if (r.checkedIn) fail('QR-Check-in bereits bestätigt.',409);
         r.attended = b.attended === true;
       });
       return send(200, { ok: true });

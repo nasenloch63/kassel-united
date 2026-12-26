@@ -8,8 +8,8 @@
   <title>Admin · Kassel United</title>
   <link rel="icon" href="/favicon.webp">
   <link rel="stylesheet" href="/brand-typography.css">
-  <link rel="stylesheet" href="/admin.css">
-  <script src="/admin.js" defer></script>
+  <link rel="stylesheet" href="/admin.css?v=checkin1">
+  <script src="/admin.js?v=checkin1" defer></script>
 </head>
 <body class="admin-page">
 <header class="admin-header">
@@ -155,6 +155,16 @@
 
     <!-- TAB 2: SONNTAGSLAUF, ANMELDEFORMULAR & GEWINNSPIEL -->
     <section id="view-runs" hidden aria-label="Sonntagslauf und Gewinnspiel">
+      <section class="panel ku-check" aria-label="Check-in">
+        <div><h2>Check-in</h2><p id="scan-day"></p></div>
+        <button type="button" class="pill-btn primary" id="scan">QR-Code scannen</button>
+        <video id="scanner" playsinline muted hidden></video>
+        <form id="manual"><input aria-label="Kartencode" placeholder="Kartencode" maxlength="14" required autocomplete="off">
+          <button class="pill-btn ghost">Einchecken</button></form>
+        <p role="status" id="scan-status"></p>
+        <form id="assign" hidden><select required aria-label="Anmeldung auswählen"></select>
+          <button class="pill-btn primary">Zuordnen und stempeln</button></form>
+      </section>
       <div class="stats">
         <article class="panel stat-card">
           <div class="stat-head">

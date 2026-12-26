@@ -39,6 +39,11 @@ function app({file, admin, origin, website, api, now = Date.now}) {
    if (api && req.url.startsWith('/api/')) return api(req,res)
    if (req.headers.host !== url.host) return fail('Unbekannter Host',403)
    const route = new URL(req.url,origin).pathname
+   if (api && route === base+'api/run-register') return api(req,res)
+   if (api && [base+'admin',base+'admin/'].includes(route)) {
+     res.writeHead(302,{Location:'/admin#runs'}); return res.end()
+   }
+   if (api && route.startsWith(base+'api/admin/')) return fail('Bitte das gemeinsame Dashboard öffnen.',403)
    const post = req.method === 'POST'
    if (route === '/stempelkarte' || route === base+'admin') {
      res.writeHead(308,{Location:route+'/'}); return res.end()

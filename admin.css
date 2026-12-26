@@ -1119,3 +1119,15 @@ body:not(.admin-page) article.panel a[href^="mailto:"] { text-decoration: underl
   body:not(.admin-page) article.panel { padding: 20px 16px; }
   body:not(.admin-page) article.panel h1 { font-size: 21px; }
 }
+
+.ku-check{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:clamp(16px,3vw,28px);margin-bottom:16px}
+.ku-check h2,.ku-check p{margin:0}
+.ku-check p{font-size:14px;line-height:1.5;color:var(--ink-soft)}
+.ku-check form,.ku-check video,#scan-status{grid-column:1/-1}
+.ku-check form:not([hidden]){display:flex;gap:10px}
+.ku-check input,.ku-check select{flex:1;min-width:0}
+.ku-check button,.ku-check input,.ku-check select{min-height:46px}
+.ku-check video{width:100%;max-height:42vh;object-fit:contain;background:#000;border-radius:16px}
+.ku-check [hidden],#scan-status:empty{display:none!important}
+#scan-status{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:680px){.ku-check{grid-template-columns:minmax(0,1fr)}.ku-check #assign{flex-direction:column}}

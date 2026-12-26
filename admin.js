@@ -37,6 +37,8 @@
   }
 
   function showLogin() {
+    stopScan();
+    resetCheck();
     el('dashboard').hidden = true;
     el('login-panel').hidden = false;
     el('logout').hidden = true;
@@ -84,6 +86,10 @@
     ]);
     regData = reg;
     cmsData = cms;
+    if (!selectedRun && new Date(reg.today).getUTCDay()===0 && reg.run!==reg.today) {
+      selectedRun=reg.today;
+      return refreshAll();
+    }
     selectedRun = reg.run;
     el('login-panel').hidden = true;
     el('dashboard').hidden = false;
@@ -93,6 +99,7 @@
   }
 
   function setTab(next) {
+    if(next!=='runs') stopScan();
     activeTab = next;
     el('tab-cms').setAttribute('aria-selected', String(next === 'cms'));
     el('tab-runs').setAttribute('aria-selected', String(next === 'runs'));
@@ -810,6 +817,10 @@
       runSel.append(opt);
     }
     runSel.value = selectedRun;
+    const available=regData.today===selectedRun && !regData.draws?.[selectedRun];
+    el('scan-day').textContent=formatShortDate(selectedRun)+' · '+(available?'Ein Scan bestätigt die Teilnahme und vergibt den Stempel.':regData.draws?.[selectedRun]?'Verlosung abgeschlossen':'Check-in am Lauftag verfügbar');
+    el('scan').hidden=!available;
+    el('manual').hidden=!available;
 
     el('run-count').textContent = String(runs.length);
     el('attended-count').textContent = String(runs.filter(r => r.attended).length);
@@ -830,7 +841,7 @@
     for (const r of filtered) {
       const tr = document.createElement('tr');
       const cols = [
-        r.name,
+        r.cardAlias ? r.name+' · @'+r.cardAlias : r.name,
         [r.email, r.instagram ? '@' + r.instagram : ''].filter(Boolean).join(' / '),
         r.phone,
         r.whatsapp ? 'Ja' : 'Nein'
@@ -845,7 +856,8 @@
       btn.type = 'button';
       btn.className = 'pill-btn sm' + (r.attended ? ' primary' : ' ghost');
       btn.textContent = r.attended ? '✓ Bestätigt' : 'Teilnahme bestätigen';
-      btn.disabled = Boolean(draw);
+      if(r.checkedIn) btn.textContent='✓ Gestempelt';
+      btn.disabled = Boolean(draw || r.checkedIn);
       btn.onclick = () =>
         runAction(btn, async () => {
           await api('registration', 'attendance', { id: r.id, attended: !r.attended, run: selectedRun });
@@ -1001,6 +1013,7 @@
   };
 
   el('run-selector').onchange = e => {
+    stopScan(); resetCheck();
     selectedRun = e.target.value;
     runAction(null, refreshAll);
   };
@@ -1071,7 +1084,87 @@
     );
   });
 
-  setTab('cms');
+  let stream=null, pendingCode='', busy=false;
+  const $=el;
+  function statusText(text){el('scan-status').textContent=text}
+  function resetCheck(){
+    pendingCode='';
+    el('manual').reset();
+    el('assign').hidden=true;
+    el('assign').querySelector('select').replaceChildren();
+    statusText('');
+  }
+  async function check(code,id){
+    if(busy) return;
+    busy=true;
+    stopScan();
+    resetCheck();
+    el('scan').disabled=true;
+    el('run-selector').disabled=true;
+    statusText('Karte wird geprüft …');
+    try {
+      const result=await api('registration','checkin',{code,id,run:selectedRun});
+      if (result.options){
+        pendingCode=code;
+        statusText('@'+result.alias+' · Welche Anmeldung gehört zu dieser Karte?');
+        const list=el('assign').querySelector('select');
+        list.add(new Option('Anmeldung auswählen',''));
+        for(const row of result.options) list.add(new Option(row.name+' · …'+row.suffix,row.id));
+        el('assign').hidden=false;
+        return;
+      }
+      statusText('✓ '+result.name+' · '+(result.duplicate?'Bereits eingecheckt':result.added?'Anwesend und gestempelt':'Anwesend · Stempel schon vorhanden'));
+      await refreshAll().catch(()=>setStatus('Liste bitte aktualisieren.'));
+    } catch(error){statusText(error.message)}
+    finally {busy=false;el('scan').disabled=false;el('run-selector').disabled=false}
+  }
+  el('manual').onsubmit=e=>{e.preventDefault();check(e.target.querySelector('input').value)};
+  el('assign').onsubmit=e=>{e.preventDefault();check(pendingCode,e.target.querySelector('select').value)};
+  addEventListener('pagehide',stopScan);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan()});
+function stopScan() {
+  stream?.getTracks().forEach(track=>track.stop())
+  stream=null
+  $('scanner').srcObject=null; $('scanner').hidden=true
+  $('scan').textContent='QR-Code scannen'
+}
+async function loadScanner() {
+  if(window.jsQR)return
+  await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='/stempelkarte/jsQR.js'; script.onload=resolve;script.onerror=reject;document.head.append(script)
+  })
+}
+$('scan').onclick=async()=>{
+  if(stream) return stopScan()
+  const video=$('scanner')
+  resetCheck()
+  $('scan').disabled=true
+  try {
+    await loadScanner()
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+    if(document.hidden || $('dashboard').hidden || activeTab!=='runs' || busy) return stopScan()
+    video.hidden=false; video.srcObject=stream
+    await video.play()
+    $('scan').textContent='Kamera schließen'
+    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true})
+    const capture=stream
+    function scan() {
+      if(!stream || stream!==capture) return
+      if(video.readyState>=2 && video.videoWidth){
+        const scale=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight))
+        canvas.width=video.videoWidth*scale; canvas.height=video.videoHeight*scale
+        ctx.drawImage(video,0,0,canvas.width,canvas.height)
+        const result=window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)
+        if(result && /^KU:[0-9A-F]{10}$/.test(result.data))return check(result.data)
+      }
+      setTimeout(scan,150)
+    }
+    scan()
+  } catch {stopScan();statusText('Kamera nicht verfügbar. Gib den Code unter dem QR-Code ein.')}
+  finally {$('scan').disabled=false}
+}
+  setTab('runs');
   refreshAll().catch(e => {
     if (!String(e.message || '').includes('Bitte anmelden')) setStatus(e.message);
   });

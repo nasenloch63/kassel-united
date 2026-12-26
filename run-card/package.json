@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.cjs",
   "scripts": {
-    "test": "node --test test.cjs card.test.cjs",
+    "test": "node --test test.cjs card.test.cjs checkin.test.cjs",
     "start": "node server.cjs"
   },
   "keywords": [],

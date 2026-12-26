@@ -1,0 +1,44 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {DatabaseSync} = require('node:sqlite');
+
+test('Sunday check-in links only the selected entry and commits both changes together', async t=>{
+  const {checkIn} = await import('../api/checkin.mjs');
+  const db = new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec(`ATTACH DATABASE ':memory:' AS cards;
+    CREATE TABLE state(id PRIMARY KEY,value);
+    CREATE TABLE cards.member(id,alias,program);
+    CREATE TABLE cards.ticket(member,code,expires);
+    CREATE TABLE cards.run(id,program,day,UNIQUE(program,day));
+    CREATE TABLE cards.stamp(member,run,UNIQUE(member,run));
+    INSERT INTO cards.member VALUES('m','nora','kassel-united');
+    INSERT INTO cards.ticket VALUES('m','AB12345678',1900000000000);`);
+  const now=Date.parse('2026-12-27T15:00:00Z');
+  const input={run:'2026-12-27',code:'KU:AB12345678'};
+  const row={event:input.run,kind:'run',name:'Nora',id:'r',phone:'123456789'};
+  const save = draws=>db.prepare('INSERT OR REPLACE INTO state VALUES(1,?)').run(
+    JSON.stringify({registrations:[row,{...row,id:'other',event:'2027-01-03'}],draws}));
+  const read = ()=>JSON.parse(db.prepare('SELECT value FROM state').get().value).registrations;
+  const count = ()=>db.prepare('SELECT count(*) n FROM cards.stamp').get().n;
+  save({[input.run]:{}});
+  assert.throws(()=>checkIn(db,input,now),/Verlosung/);
+  save({});
+  assert.throws(()=>checkIn(db,input,now+86400000),/Sonntag/);
+  assert.throws(()=>checkIn(db,{...input,code:'FFFFFFFFFF'},now),/ungültig/);
+  assert.deepEqual(checkIn(db,input,now).options.map(r=>r.id),['r']);
+  assert.throws(()=>checkIn(db,{...input,id:'other'},now),/verfügbar/);
+  assert.equal(count(),0);
+  db.exec("CREATE TRIGGER broken BEFORE UPDATE ON state BEGIN SELECT RAISE(ABORT,'test failure'); END");
+  assert.throws(()=>checkIn(db,{...input,id:'r'},now),/test failure/);
+  assert.equal(count(),0);
+  assert.equal(read()[0].attended,undefined);
+  db.exec('DROP TRIGGER broken');
+  assert.equal(checkIn(db,{...input,id:'r'},now).added,true);
+  assert.equal(checkIn(db,input,now).duplicate,true);
+  assert.equal(count(),1);
+  assert.equal(read()[0].attended,true);
+  assert.equal(read()[1].attended,undefined);
+  db.exec('UPDATE cards.ticket SET expires=0');
+  assert.throws(()=>checkIn(db,input,now),/abgelaufen/);
+});
