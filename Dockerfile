@@ -3,8 +3,10 @@ RUN apk add --no-cache nginx su-exec && mkdir -p /run/nginx
 WORKDIR /app
 COPY run-card/package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
-COPY run-card/*.cjs ./
-COPY run-card/web ./web
+COPY run-card/*.cjs ./run-card/
+COPY run-card/web ./run-card/web
+COPY api ./api
+ENV NODE_ENV=production
 ENV KU_ORIGIN=https://kassel-united.de KU_DATA=/data PORT=3422
 COPY nginx.conf /etc/nginx/http.d/default.conf
 WORKDIR /usr/share/nginx/html
@@ -13,4 +15,4 @@ COPY assets ./assets
 COPY galerie ./galerie
 WORKDIR /app
 EXPOSE 80
-CMD ["sh","-ec","grep -q ' /data ' /proc/self/mountinfo && chown node:node /data || exit 1; nginx; exec su-exec node node server.cjs"]
+CMD ["sh","-ec","grep -q ' /data ' /proc/self/mountinfo && chown node:node /data || exit 1; nginx; exec su-exec node node api/server.mjs"]

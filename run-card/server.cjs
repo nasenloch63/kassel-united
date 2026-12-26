@@ -15,7 +15,7 @@ const types = {
  '.ttf':'font/ttf','.webmanifest':'application/manifest+json','.png':'image/png',
  '.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.svg':'image/svg+xml',
 }
-function app({file, admin, origin, website, now = Date.now}) {
+function app({file, admin, origin, website, api, now = Date.now}) {
  const url = new URL(origin)
  const local = ['127.0.0.1','localhost'].includes(url.hostname)
  if (!local && url.protocol !== 'https:') throw Error('HTTPS erforderlich')
@@ -36,6 +36,7 @@ function app({file, admin, origin, website, now = Date.now}) {
    }
    const json = (body,status=200)=>send(status,'application/json',JSON.stringify(body))
    const fail = (message,status=400)=>json({error:message},status)
+   if (api && req.url.startsWith('/api/')) return api(req,res)
    if (req.headers.host !== url.host) return fail('Unbekannter Host',403)
    const route = new URL(req.url,origin).pathname
    const post = req.method === 'POST'

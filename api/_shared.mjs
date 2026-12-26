@@ -672,8 +672,8 @@ export async function getPostgres() {
 
 export function getSqlite() {
   if (!sqliteDb) {
-    mkdirSync('.local', { recursive: true });
-    sqliteDb = new DatabaseSync(process.env.KU_TEST_DB || '.local/registrations.sqlite');
+    if (!process.env.KU_DATA) mkdirSync('.local', { recursive: true });
+    sqliteDb = new DatabaseSync(process.env.KU_DATA ? process.env.KU_DATA + '/registrations.sqlite' : process.env.KU_TEST_DB || '.local/registrations.sqlite');
     sqliteDb.exec(`
       CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS cms_state(id INTEGER PRIMARY KEY, value TEXT NOT NULL);
@@ -726,7 +726,7 @@ export async function readRegistrationStateRaw() {
     const value = await redis(['GET', 'ku:registrations:v1']);
     return value || JSON.stringify(emptyRegistrations());
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     throw Error('Datenspeicher noch nicht eingerichtet.');
   }
   return getSqlite().prepare('SELECT value FROM state WHERE id = 1').get().value;
@@ -832,7 +832,7 @@ export async function readCmsState() {
     const value = await redis(['GET', 'ku:cms:v1']);
     return value ? normalizeCms(JSON.parse(value)) : defaultCmsState();
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     return defaultCmsState();
   }
   const row = getSqlite().prepare('SELECT value FROM cms_state WHERE id = 1').get();
@@ -855,7 +855,7 @@ export async function writeCmsState(nextState) {
     await redis(['SET', 'ku:cms:v1', serialized]);
     return normalized;
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     throw Error('Datenspeicher noch nicht eingerichtet.');
   }
   getSqlite()
@@ -879,7 +879,7 @@ export async function saveMediaBlob(id, mime, base64Data) {
     await redis(['SET', `ku:media:${id}`, JSON.stringify({ mime, data: base64Data })]);
     return;
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     throw Error('Datenspeicher noch nicht eingerichtet.');
   }
   getSqlite()
@@ -897,7 +897,7 @@ export async function readMediaBlob(id) {
     const value = await redis(['GET', `ku:media:${id}`]);
     return value ? JSON.parse(value) : null;
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     return null;
   }
   return getSqlite().prepare('SELECT mime, data FROM cms_media WHERE id = ?').get(id) || null;
@@ -914,7 +914,7 @@ export async function deleteMediaBlob(id) {
     await redis(['DEL', `ku:media:${id}`]);
     return;
   }
-  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  if (process.env.VERCEL || (process.env.NODE_ENV === 'production' && !process.env.KU_DATA)) {
     return;
   }
   getSqlite().prepare('DELETE FROM cms_media WHERE id = ?').run(id);

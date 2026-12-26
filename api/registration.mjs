@@ -133,7 +133,7 @@ export default async function handler(req, res) {
     if (action === 'login' || action === 'register') {
       const ip = process.env.VERCEL
         ? String(req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress)
-        : req.socket?.remoteAddress;
+        : req.headers['x-real-ip'] || req.socket?.remoteAddress;
       const key = createHmac('sha256', process.env.SESSION_SECRET || 'local')
         .update(action + ip)
         .digest('hex');

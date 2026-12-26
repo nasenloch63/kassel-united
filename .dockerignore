@@ -1,7 +1,7 @@
 node_modules
 package-lock.json
 package.json
-api
+# API handlers are copied outside the web root
 .git
 .env
 .env.*
