@@ -1119,3 +1119,85 @@ html {
     transform: none !important;
   }
 }
+
+/* Keep the registration and original portraits on the same content edges. */
+html { scroll-padding-top: calc(var(--header-height, 82px) + 10px); }
+.wrap, .hero-grid { width: min(1320px, calc(100% - 2 * max(16px, 3.125vw))); margin-inline: auto; }
+.hero-grid { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: clamp(24px, 3vw, 48px); }
+.hero-content { padding: clamp(28px, 3vw, 48px) 0; }
+.hero-media { padding: 0; }
+.hero-copy { color: #bebec4; max-width: 52ch; }
+.hero-media figure { overflow: hidden; }
+.hero-media .hero-photo .hero-photo-image, .hero-companion img { transition: transform .55s var(--ease-ui); }
+.hero-content .run-card { max-width: none; }
+body .run-card #run-title { font-size: clamp(17px, 4.1cqi, 23px) !important; }
+#run-meta { font-variant-numeric: tabular-nums; }
+#run-meta span { display: block; }
+#run-meta span + span { font-weight: 400; color: #c9c9cf; }
+.gallery-entry .gallery-peek { display: flex; gap: 5px; flex: 0 0 31%; overflow: hidden; border-radius: 11px; }
+.gallery-peek img { width: 0; flex: 1; height: clamp(98px, 10vw, 144px); object-fit: cover; transition: transform .5s var(--ease-ui); }
+.gallery-entry > span:nth-child(2) { flex: 1; }
+.gallery-entry small, .timeline p, .event-hint, .instagram-note, .merch-update small { color: #b4b4bb; }
+.timeline li { padding-left: 26px; margin-left: 6px; }
+.timeline li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  top: .38rem;
+  left: -5.5px;
+  background: #d3d3d8;
+  border: none;
+  box-shadow: 0 0 0 5px #141416;
+}
+.timeline .time-label { font: 600 14px/1.5 var(--ui-font); letter-spacing: 0; text-transform: none; color: var(--ink-primary); }
+.timeline h3:first-child { margin-top: 0; }
+.timeline p { max-width: 62ch; }
+@media (hover:hover) {
+  .hero-media figure:hover img, .gallery-entry:hover .gallery-peek img { transform: scale(1.025); }
+}
+@media (max-width: 940px) {
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 18px 24px; padding-block: 24px 36px; }
+  .hero-content { display: contents; }
+  .hero h1, .hero-copy { margin: 0; grid-column: 1; }
+  .hero-media { grid-column: 2; grid-row: 1 / 3; gap: 10px; align-self: center; }
+  .hero h1 { align-self: end; }
+  .hero-copy { align-self: start; }
+  .run-card { grid-column: 1 / -1; margin: 0; }
+  body .run-card #run-title { font-size: 19px !important; }
+  body:not(.fight-page) .hero h1 { font-size: clamp(24px, 4.1vw, 36px); }
+}
+@media (max-width: 700px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  body:not(.fight-page) .hero h1 { font-size: clamp(22px, 7.6vw, 39px); }
+  .hero-copy { font-size: 15px; line-height: 1.55; }
+  .hero-media { grid-area: 3 / 1; width: 100%; margin-block: 4px; max-height: none; }
+  .hero-media .hero-photo, .hero-media .hero-companion { max-height: none; }
+  .hero-media .hero-photo, .hero-media .hero-photo .hero-photo-image { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 45%; }
+  .hero-companion img { aspect-ratio: 3 / 4; }
+  .gallery-entry .gallery-peek { width: 100%; flex: auto; }
+  .gallery-peek img { height: clamp(100px, 32vw, 180px); }
+  .gallery-entry > span:nth-child(2) { flex: auto; }
+  .event-grid, .sunday-head, .community-grid { min-width: 0; }
+}
+
+.motion-paused .ticker-copy[aria-hidden="true"] { display: none; }
+.motion-paused .ticker-track { width: 100%; }
+.motion-paused .ticker-copy { min-width: 0; flex-wrap: wrap; white-space: normal; gap: 8px; padding: 10px 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready:not(.motion-paused) .ticker.is-on-screen .ticker-track { animation: crew-flow 32s linear infinite !important; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .event-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; }
+  .event-card { padding: 22px; }
+  .event-card .event-time { font-size: clamp(42px, 5.4vw, 54px); }
+  .event-card .btn { padding-inline: 13px; white-space: normal; }
+}
+@media (max-width: 700px) {
+  .event-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-content .run-card { padding: 20px 16px; }
+  .hero-content .run-card #run-title { font-size: clamp(15px, 4.45vw, 20px) !important; }
+  .header .brand-name { white-space: nowrap; }
+  .instagram-head { flex-wrap: wrap; }
+  .event-card .event-time { font-size: clamp(42px, 13vw, 58px); }
+  .timeline h3, .merch-update h3 { hyphens: auto; }
+}

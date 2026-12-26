@@ -30,6 +30,7 @@
     return `${d}.${m}.${y}`;
   }
 
+  let runBtnPaused = false;
   const runCard = document.getElementById('lauf-anmeldung');
   if (runCard) {
     const titleEl = document.getElementById('run-title');
@@ -42,18 +43,23 @@
 
     const applyRunBanner = (isoDate, banner) => {
       const dateStr = formatDeDate(isoDate);
-      const parts = [
-        dateStr ? `So., ${dateStr}` : 'Jeden Sonntag',
-        '14:30 Uhr treffen',
-        '14:45 Uhr Programmstart',
-        'Schloss Orangerie'
-      ];
-      if (banner?.specialNote) parts.push(banner.specialNote);
-      if (metaEl) metaEl.textContent = parts.join(' · ') + '.';
+      if (metaEl) {
+        const when = document.createElement('span');
+        when.textContent = (dateStr ? 'Sonntag, ' + dateStr : 'Jeden Sonntag') + ' · Schloss Orangerie';
+        const times = document.createElement('span');
+        times.textContent = 'Treffen um 14:30 Uhr · Start um 14:45 Uhr';
+        metaEl.replaceChildren(when, times);
+        if (banner?.specialNote) {
+          const note = document.createElement('span');
+          note.textContent = banner.specialNote;
+          metaEl.append(note);
+        }
+      }
       if (titleEl && banner?.title) titleEl.textContent = banner.title;
       if (descEl && banner?.description) descEl.textContent = banner.description;
       if (raffleEl && banner?.raffleNote) raffleEl.textContent = banner.raffleNote;
       if (banner && banner.registrationOpen === false && runBtn) {
+        runBtnPaused = true;
         runBtn.disabled = true;
         runBtn.textContent = 'Anmeldung aktuell pausiert';
         if (runFeedback) runFeedback.textContent = 'Die Anmeldung für diesen Sonntag ist aktuell pausiert.';
@@ -71,6 +77,16 @@
   }
 
   document.querySelectorAll('[data-registration]').forEach(form => {
+    const contact = form.querySelector('#contact-hint');
+    const contacts = contact ? [form.elements.email, form.elements.instagram] : [];
+    const contactHelp = contact?.textContent;
+    function clearError() {
+      if (!contact?.classList.contains('field-error')) return;
+      contacts.forEach(input => input.removeAttribute('aria-invalid'));
+      contact.classList.remove('field-error');
+      contact.textContent = contactHelp;
+    }
+    if (contact) contacts.forEach(input => input.addEventListener('input', clearError));
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -81,11 +97,22 @@
       body.privacy = form.elements.privacy.checked;
       body.whatsapp = form.elements.whatsapp?.checked || false;
       if (body.kind === 'run' && !body.email.trim() && !body.instagram.trim()) {
-        status.textContent = 'Bitte E-Mail oder Instagram angeben.';
+        if (!contact) {
+          status.textContent = 'Bitte E-Mail oder Instagram angeben.';
+          form.elements.email.focus();
+          return;
+        }
+        status.textContent = '';
+        contacts.forEach(input => input.setAttribute('aria-invalid', 'true'));
+        contact.classList.add('field-error');
+        contact.textContent = 'Bitte fülle eines der beiden Felder aus, damit wir dich erreichen können.';
         form.elements.email.focus();
         return;
       }
+      if (button.disabled) return;
+      clearError();
       button.disabled = true;
+      form.setAttribute('aria-busy', 'true');
       status.textContent = 'Anmeldung wird gespeichert …';
       try {
         const response = await fetch('/api/registration?action=register', {
@@ -93,7 +120,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
+        if (!data) throw new Error('Die Anmeldung ist gerade nicht erreichbar. Deine Angaben bleiben im Formular.');
         if (!response.ok) throw Error(data.error);
         form.reset();
         const runDateStr = formatDeDate(data.run);
@@ -102,9 +130,12 @@
             ? `Du bist angemeldet! Wir sehen uns am Sonntag${runDateStr ? ` (${runDateStr})` : ''} um 14:30 Uhr am Schloss Orangerie.`
             : 'Anmeldung gespeichert! Wir melden uns zur Abstimmung bei dir.';
       } catch (e) {
-        status.textContent = e.message || 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.';
+        status.textContent = e instanceof TypeError
+          ? 'Verbindung unterbrochen. Prüfe dein Internet und versuche es erneut.'
+          : e.message || 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.';
       } finally {
-        button.disabled = false;
+        form.removeAttribute('aria-busy');
+        button.disabled = body.kind === 'run' && runBtnPaused;
       }
     });
   });

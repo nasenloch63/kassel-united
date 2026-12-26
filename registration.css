@@ -32,7 +32,7 @@
 .run-card p {
   font-size: 13px;
   line-height: 1.6;
-  color: #9c9ca1;
+  color: #b9b9c0;
   margin: 0 0 16px;
 }
 
@@ -44,7 +44,7 @@
 
 .run-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -52,7 +52,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: #c8c8cc;
@@ -67,12 +67,13 @@
   border-radius: 11px;
   padding: 10px 13px;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
+  min-height: 44px;
   transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .run-fields input::placeholder {
-  color: #6c6c72;
+  color: #a4a4ab;
 }
 
 .run-fields input:hover {
@@ -93,9 +94,9 @@
 
 .run-field-hint {
   margin: -2px 0 2px !important;
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   line-height: 1.4 !important;
-  color: #8e8e93 !important;
+  color: #b5b5bb !important;
 }
 
 .check-label {
@@ -103,9 +104,9 @@
   align-items: flex-start;
   gap: 10px;
   margin: 12px 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
-  color: #b4b4b9;
+  color: #c7c7cc;
   cursor: pointer;
 }
 
@@ -145,9 +146,9 @@
 
 .run-card > p:last-child {
   margin: 12px 0 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.55;
-  color: #848489;
+  color: #ababaf;
 }
 
 .trap {
@@ -157,7 +158,7 @@
 
 .merch-update {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   border-top: 0;
   padding-top: 0;
@@ -201,7 +202,7 @@
 
 .merch-update small {
   display: block;
-  color: #848489;
+  color: #ababaf;
   font-size: 12px;
   line-height: 1.6;
   margin-top: auto;
@@ -305,7 +306,7 @@
     display: inline-flex;
     min-height: 38px;
     padding: 8px 13px;
-    font-size: 11px;
+    font-size: 12.5px;
     gap: 6px;
     white-space: nowrap;
   }
@@ -329,3 +330,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.run-fields .field-error { color: #ffb6ac !important; }
+.run-fields [aria-invalid="true"] { border-color: #ffb6ac; }
+.form-feedback:empty { display: none; }
+.check-label input { width: 18px; height: 18px; margin-inline: 0; }
+[data-registration] :is(input, select, textarea) { scroll-margin-block: 20px; }
+[data-registration][aria-busy="true"] button { cursor: progress; }

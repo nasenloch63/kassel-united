@@ -110,6 +110,20 @@ body:not(.fight-page) .sponsor-card h2 {
   }
 
   body:not(.fight-page) .sponsor-card h2 {
-    font-size: clamp(10px, 2.85vw, 12px) !important;
+    font-size: clamp(15px, 4vw, 17px) !important;
   }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p, small) { text-wrap: pretty; }
+:where(a, button, summary, input, select, textarea) { scroll-margin-block: 12px; }
+:where(a, button, summary):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

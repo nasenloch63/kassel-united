@@ -1105,3 +1105,17 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+
+body:not(.admin-page) article.panel h2 {
+  font-size: clamp(15px, 3.8vw, 20px) !important;
+  margin-top: 1.75em;
+  overflow-wrap: anywhere;
+}
+body:not(.admin-page) article.panel p { color: #c7c7cc; overflow-wrap: anywhere; }
+body:not(.admin-page) article.panel a[href^="mailto:"] { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) {
+  body:not(.admin-page) > main { padding: 22px 16px; }
+  body:not(.admin-page) article.panel { padding: 20px 16px; }
+  body:not(.admin-page) article.panel h1 { font-size: 21px; }
+}

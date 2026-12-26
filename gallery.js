@@ -12,7 +12,8 @@
   const daysEl = document.getElementById('gallery-days');
   const totalEl = document.getElementById('gallery-total');
 
-  let activeFilter = new URLSearchParams(location.search).get('tag') || 'all';
+  const requestedDay = () => new URLSearchParams(location.search).get('tag') || 'all';
+  let activeFilter = requestedDay();
   let current = 0;
   let opener = null;
   let visiblePhotos = [];
@@ -40,10 +41,35 @@
     const a = visiblePhotos[current];
     const thumb = a.querySelector('img');
     img.src = a.href;
+    img.dataset.preview = thumb?.currentSrc || thumb?.src || '';
+    img.hidden = false;
     img.alt = thumb?.alt || '';
     caption.textContent = img.alt;
     count.textContent = `${current + 1} / ${visiblePhotos.length}`;
   }
+
+  img.addEventListener('error', () => {
+    if (img.dataset.preview && img.src !== img.dataset.preview) {
+      img.src = img.dataset.preview;
+    } else {
+      img.hidden = true;
+      caption.textContent = 'Das Foto ist gerade nicht verfügbar.';
+    }
+  });
+
+  // Preserve native zoom and vertical gestures. Change photos on horizontal swipes only.
+  let start;
+  img.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  img.addEventListener('touchcancel', () => { start = null; });
+  img.addEventListener('touchend', event => {
+    if (!start || event.touches.length || window.visualViewport?.scale > 1) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   document.getElementById('viewer-close')?.addEventListener('click', () => dialog.close());
   document.getElementById('viewer-prev')?.addEventListener('click', () => showPhoto(current - 1));
@@ -51,7 +77,8 @@
 
   dialog?.addEventListener('close', () => {
     document.body.classList.remove('scroll-locked');
-    if (opener) opener.focus();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   });
 
   dialog?.addEventListener('keydown', e => {
@@ -76,6 +103,7 @@
         refreshPhotoList();
         const idx = visiblePhotos.indexOf(a);
         if (idx === -1) return;
+        document.querySelectorAll('.media-card video').forEach(video => video.pause());
         opener = a;
         showPhoto(idx);
         dialog.showModal();
@@ -89,6 +117,7 @@
       if (video.dataset.bound === '1') return;
       video.dataset.bound = '1';
       video.addEventListener('play', () => {
+        video.classList.add('has-played');
         document.querySelectorAll('.media-card video').forEach(other => {
           if (other !== video) other.pause();
         });
@@ -98,7 +127,7 @@
         const message = document.createElement('p');
         message.className = 'media-status';
         message.setAttribute('role', 'status');
-        message.textContent = 'Das Video konnte nicht geladen werden. Versuche es über „Video separat öffnen“.';
+        message.textContent = 'Das Video konnte nicht geladen werden. Öffne es über den Link „Video ↗“.';
         video.after(message);
       });
     });
@@ -122,11 +151,22 @@
     });
 
     refreshPhotoList();
+    const shown = sections.filter(section => !section.hidden);
+    const count = shown.reduce((n, section) => n + section.querySelectorAll('.media-card').length, 0);
+    if (totalEl) totalEl.textContent = count + (count === 1 ? ' Moment' : ' Momente') + ' · ' +
+      (activeFilter === 'all' ? shown.length + (shown.length === 1 ? ' Tag' : ' Tage') : formatLongDate(activeFilter));
   }
 
   function bindFilters() {
     filtersEl?.querySelectorAll('.day-pill').forEach(btn => {
-      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      btn.addEventListener('click', () => {
+        if (btn.dataset.filter === activeFilter) return;
+        applyFilter(btn.dataset.filter);
+        const url = new URL(location.href);
+        if (activeFilter === 'all') url.searchParams.delete('tag');
+        else url.searchParams.set('tag', activeFilter);
+        history.pushState(null, '', url);
+      });
     });
   }
 
@@ -154,16 +194,10 @@
       fallback.href = item.src;
       fallback.target = '_blank';
       fallback.rel = 'noopener noreferrer';
-      fallback.textContent = 'Video separat öffnen ↗';
+      fallback.textContent = 'Video ↗';
       fallback.setAttribute('aria-label', `${label}: Video separat öffnen (neuer Tab)`);
 
-      const fc = document.createElement('figcaption');
-      const s1 = document.createElement('span');
-      s1.textContent = label;
-      const s2 = document.createElement('span');
-      s2.textContent = 'VIDEO';
-      fc.append(s1, s2);
-      fig.append(video, fallback, fc);
+      fig.append(video, fallback);
     } else {
       const a = document.createElement('a');
       a.href = item.src;
@@ -184,13 +218,7 @@
       zoom.textContent = '↗';
 
       a.append(image, zoom);
-      const fc = document.createElement('figcaption');
-      const s1 = document.createElement('span');
-      s1.textContent = label;
-      const s2 = document.createElement('span');
-      s2.textContent = 'FOTO';
-      fc.append(s1, s2);
-      fig.append(a, fc);
+      fig.append(a);
     }
     return fig;
   }
@@ -205,7 +233,7 @@
     });
 
     cms.media.forEach(item => {
-      if (!item?.day) return;
+      if (!item?.day || !item.src) return;
       if (!grouped.has(item.day)) grouped.set(item.day, []);
       grouped.get(item.day).push(item);
       if (!dayMeta.has(item.day)) dayMeta.set(item.day, '');
@@ -213,11 +241,7 @@
 
     const sortedDates = [...grouped.keys()].sort((a, b) => b.localeCompare(a));
     const totalCount = sortedDates.reduce((sum, d) => sum + grouped.get(d).length, 0);
-
-    if (totalEl) {
-      totalEl.textContent = `${totalCount} ${totalCount === 1 ? 'Moment' : 'Momente'} · ${sortedDates.length} ${sortedDates.length === 1 ? 'Tag' : 'Tage'}`;
-    }
-
+    if (!totalCount) return;
     filtersEl.replaceChildren();
     const makePill = (key, label, num) => {
       const btn = document.createElement('button');
@@ -239,14 +263,6 @@
     });
 
     daysEl.replaceChildren();
-    if (!sortedDates.length) {
-      const empty = document.createElement('p');
-      empty.className = 'gallery-empty';
-      empty.textContent = 'Noch keine kategorisierten Momente vorhanden.';
-      daysEl.append(empty);
-      return;
-    }
-
     sortedDates.forEach(date => {
       const items = grouped.get(date);
       const sec = document.createElement('section');
@@ -273,11 +289,7 @@
         main.append(tag);
       }
 
-      const badge = document.createElement('span');
-      badge.className = 'day-badge';
-      badge.textContent = `${items.length} ${items.length === 1 ? 'Moment' : 'Momente'}`;
-
-      head.append(main, badge);
+      head.append(main);
 
       const grid = document.createElement('div');
       grid.className = 'day-grid';
@@ -289,8 +301,13 @@
 
     bindFilters();
     bindInteractiveMedia();
-    applyFilter(activeFilter);
+    applyFilter(requestedDay());
   }
+
+  window.addEventListener('popstate', () => {
+    if (dialog.open) dialog.close();
+    applyFilter(requestedDay());
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -305,7 +322,11 @@
   fetch('/api/cms?action=public', { headers: { Accept: 'application/json' } })
     .then(r => (r.ok ? r.json() : null))
     .then(cms => {
-      if (cms && Array.isArray(cms.media)) renderFromCms(cms);
+      if (!cms?.media?.length) return;
+      // Do not remove the opener, playing media or focused controls during a late refresh.
+      if (dialog.open || daysEl.contains(document.activeElement) || filtersEl.contains(document.activeElement) ||
+          [...daysEl.querySelectorAll('video')].some(video => !video.paused)) return;
+      renderFromCms(cms);
     })
     .catch(() => {});
 })();

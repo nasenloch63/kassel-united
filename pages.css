@@ -126,7 +126,7 @@ button:focus-visible {
 
 /* Page Intro */
 .intro {
-  padding: clamp(52px, 7vw, 84px) 0 40px;
+  padding: clamp(42px, 5vw, 72px) 0 36px;
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 40px;
@@ -276,7 +276,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -318,7 +318,8 @@ h1 span {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.gallery-day:first-child {
+.gallery-day:first-child,
+.gallery-day[hidden] + .gallery-day:not([hidden]) {
   margin-top: 8px;
   padding-top: 0;
   border-top: 0;
@@ -352,21 +353,6 @@ h1 span {
   line-height: 1.5;
 }
 
-.day-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #a1a1a6;
-  white-space: nowrap;
-}
-
 .day-grid,
 .recent-gallery {
   display: grid;
@@ -393,7 +379,7 @@ h1 span {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 9/16;
+  aspect-ratio: 3/4;
   object-fit: cover;
   background: #101012;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -435,24 +421,6 @@ h1 span {
 
 .media-card a {
   display: block;
-}
-
-.media-card figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-  color: #98989d;
-  padding-top: 10px;
-  line-height: 1.5;
-}
-
-.media-card figcaption span:last-child {
-  flex-shrink: 0;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7c7c82;
 }
 
 .media-card video:focus-visible {
@@ -514,7 +482,7 @@ h1 span {
 
   position: relative;
   overflow: hidden;
-  min-height: 292px;
+  min-height: 0;
   min-width: 0;
   padding: 22px 22px 20px;
   display: flex;
@@ -542,40 +510,12 @@ h1 span {
 }
 
 .sponsor-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: var(--brand-border-hover);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 26px 56px rgba(0, 0, 0, 0.58),
     0 0 32px -8px var(--brand-glow);
-}
-
-.sponsor-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.sponsor-card .number {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--brand-accent);
-  opacity: 0.92;
-}
-
-.sponsor-cat {
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--brand-border);
-  background: var(--brand-pill-bg);
-  white-space: nowrap;
 }
 
 .sponsor-logo-stage {
@@ -609,7 +549,7 @@ h1 span {
 }
 
 .sponsor-card:hover .sponsor-logo-stage img {
-  transform: scale(1.045);
+  transform: scale(1.025);
 }
 
 .sponsor-body {
@@ -627,10 +567,9 @@ h1 span {
 }
 
 .sponsor-card small {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .sponsor-bottom {
@@ -642,8 +581,8 @@ h1 span {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
-  min-height: 34px;
+  margin-top: 0;
+  min-height: 44px;
 }
 
 .sponsor-link {
@@ -654,8 +593,9 @@ h1 span {
   border-radius: 999px;
   background: var(--brand-pill-bg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  padding: 7px 13px;
-  font-size: 11.5px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.2;
   color: #f0f0f3;
@@ -1165,8 +1105,8 @@ dialog::backdrop {
   }
 
   .day-filter-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
     scrollbar-width: none;
     margin-bottom: 26px;
     padding-bottom: 4px;
@@ -1177,8 +1117,8 @@ dialog::backdrop {
   }
 
   .day-pill {
-    min-height: 36px;
-    padding: 7px 13px;
+    min-height: 44px;
+    padding: 7px 11px;
     font-size: 12px;
     flex: 0 0 auto;
   }
@@ -1199,10 +1139,6 @@ dialog::backdrop {
     gap: 18px 12px;
   }
 
-  .media-card figcaption {
-    font-size: 11px;
-    flex-wrap: wrap;
-  }
 
   .sponsors {
     grid-template-columns: 1fr;
@@ -1244,19 +1180,26 @@ dialog::backdrop {
   }
 
   .viewer-stage {
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: minmax(0, 1fr) 48px;
+    gap: 14px 20px;
   }
-
   .viewer-stage img {
-    max-width: calc(100% - 96px);
+    grid-area: 1 / 1 / 2 / -1;
+    max-width: 100%;
+    min-height: 0;
+    justify-self: center;
   }
+  #viewer-prev { grid-area: 2 / 1; justify-self: end; }
+  #viewer-next { grid-area: 2 / 2; justify-self: start; }
 
   dialog {
     padding: 12px;
   }
 
   .viewer-caption {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .meta {
@@ -1285,4 +1228,54 @@ dialog::backdrop {
   .button:hover {
     transform: none !important;
   }
+}
+
+
+html { scroll-padding-top: 96px; }
+.wrap { width: min(1320px, calc(100% - 2 * max(16px, 3.125vw))); }
+.lead, .day-tag { color: #b7b7bf; }
+.day-filter-bar { border-top: 1px solid #ffffff1a; padding-top: 22px; }
+.day-pill { font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
+.day-pill:active, .viewer button:active, .sponsor-link:active { transform: scale(.98); }
+.day-head-main { row-gap: 4px; }
+.day-grid { gap: clamp(10px, 1.35vw, 18px); }
+.media-card.is-video { position: relative; }
+.media-card video { aspect-ratio: 3 / 4; }
+.media-card.is-video:has(video.has-played:playing) .media-fallback:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.media-card video.has-played, .media-card video:fullscreen { object-fit: contain; }
+.media-card.is-photo a { border: none; }
+.media-card.is-photo a:focus-visible { outline-offset: 3px; }
+.media-card .media-fallback {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid !important;
+  place-content: center;
+  margin: 0;
+  min-height: 44px;
+  padding: 8px 13px;
+  max-width: calc(100% - 20px);
+  border-radius: 22px;
+  border: 1px solid #ffffff40;
+  background: #070708cc;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+}
+.media-card .media-fallback:hover { background: #070708; }
+.viewer-stage img { touch-action: pan-y pinch-zoom; }
+.viewer button { font-size: 21px; }
+.viewer-top { font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) {
+  .intro { grid-template-columns: 1fr; gap: 12px; }
+  .lead { max-width: 55ch; }
+  .sponsor-card .sponsor-link { padding-inline: 12px; }
+}
+@media (max-width: 700px) {
+  .day-filter-bar { gap: 7px; padding-top: 16px; margin-bottom: 20px; }
+  .day-head-main { display: grid; min-width: 0; }
+  body:not(.fight-page) .day-head h2 { font-size: clamp(16px, 4.7vw, 21px) !important; }
+  .media-card .media-fallback { font-size: 12px; padding: 7px 10px; top: 6px; right: 6px; }
+  .media-card :is(video, a[data-photo]) { border-radius: 12px; }
+  .day-tag { font-size: 13px; }
 }

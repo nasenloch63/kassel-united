@@ -299,7 +299,7 @@ body.fight-page .hero h1 {
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.18em;
-  color: #7c7c82;
+  color: #b4b4bb;
 }
 
 .rope {
@@ -585,7 +585,7 @@ h2,
 
 .field label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: #d4d4d8;
@@ -593,7 +593,7 @@ h2,
 }
 
 .field label span {
-  color: #7c7c82;
+  color: #b4b4bb;
   font-weight: 400;
 }
 
@@ -607,7 +607,7 @@ h2,
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: #f5f5f3;
-  font-size: 14px;
+  font-size: 16px;
   color-scheme: dark;
   transition: border-color 0.22s var(--ease), background 0.22s var(--ease), box-shadow 0.22s var(--ease);
 }
@@ -634,7 +634,7 @@ h2,
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #6c6c72;
+  color: #a5a5ac;
   opacity: 1;
 }
 
@@ -907,19 +907,8 @@ body.fight-page .check-label a {
 }
 
 @media (max-width: 440px) {
-  .nav {
-    flex-wrap: wrap;
-  }
-
-  .brand {
-    width: 100%;
-  }
-
-  .back,
-  .nav-cta {
-    flex: 1 1 auto;
-    justify-content: center;
-  }
+  .nav-cta { padding-inline: 10px; }
+  .nav-cta span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -938,4 +927,22 @@ body.fight-page .check-label a {
   .classes > div:hover {
     transform: none !important;
   }
+}
+
+
+.fight-page .nav :is(.back, .nav-cta) { min-height: 44px; }
+.fight-page .section-heading, .register-intro, #fighter-form { min-width: 0; }
+.fight-page :is(.section-heading, .register-intro) h2 { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 640px) {
+  .fight-page .back { display: none; }
+  .fight-page .brand { white-space: nowrap; }
+  .fight-page .nav-cta { text-align: center; }
+  .fight-page .ring-scene { right: calc(50% - 340px); transform-origin: center; top: -12px; }
+  body.fight-page .hero h1 { margin-bottom: 186px; }
+  .fight-page .section-heading h2, .fight-page .register-intro h2 { font-size: clamp(16px, 4.9vw, 22px); }
+}
+@media (max-width: 360px) {
+  .fight-page .brand { font-size: 8px; gap: 5px; }
+  .fight-page .brand img { width: 34px; height: 34px; }
+  .fight-page .nav-cta { white-space: normal; }
 }
