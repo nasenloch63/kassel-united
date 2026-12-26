@@ -21,9 +21,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cat index.html navigation.js gallery.js galerie.html theme.css api/server.mjs nginx.conf | sha256sum | cut -d ' ' -f1 > build-version.txt
           check() {
             local file path
-            for file in index.html navigation.js gallery.js galerie.html theme.css; do
+            for file in build-version.txt index.html navigation.js gallery.js galerie.html theme.css; do
               path="$file"
               if [[ "$file" == index.html ]]; then path=""; fi
               curl -fsSL --proto '=https' --max-time 12 -o "$RUNNER_TEMP/live" "https://kassel-united.de/$path?v=$GITHUB_SHA-$attempt" || return 1
