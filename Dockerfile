@@ -1,6 +1,16 @@
-FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY . /usr/share/nginx/html/
-RUN rm -f /usr/share/nginx/html/Dockerfile /usr/share/nginx/html/nginx.conf /usr/share/nginx/html/.dockerignore /usr/share/nginx/html/.gitignore
+FROM node:24-alpine
+RUN apk add --no-cache nginx su-exec && mkdir -p /run/nginx
+WORKDIR /app
+COPY run-card/package*.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY run-card/*.cjs ./
+COPY run-card/web ./web
+ENV KU_ORIGIN=https://kassel-united.de KU_DATA=/data PORT=3422
+COPY nginx.conf /etc/nginx/http.d/default.conf
+WORKDIR /usr/share/nginx/html
+COPY *.html *.css *.js *.txt *.xml *.webp *.jpg ./
+COPY assets ./assets
+COPY galerie ./galerie
+WORKDIR /app
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["sh","-ec","grep -q ' /data ' /proc/self/mountinfo && chown node:node /data || exit 1; nginx; exec su-exec node node server.cjs"]

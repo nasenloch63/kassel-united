@@ -2,3 +2,4 @@
 !.env.example
 .local/
 node_modules/
+/run-card/node_modules/

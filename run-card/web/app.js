@@ -1,0 +1,205 @@
+const $ = id => document.getElementById(id)
+const admin = location.pathname === '/stempelkarte/admin/'
+const endpoint = '/stempelkarte/api/' + (admin ? 'admin/' : '')
+const date = new Intl.DateTimeFormat('de-DE',{dateStyle:'long', timeZone:'Europe/Berlin'})
+const clock = new Intl.DateTimeFormat('de-DE',{timeStyle:'short', timeZone:'Europe/Berlin'})
+let register = !admin, current, stream, timer, expiry, ticket, generation = 0
+const statusText = message => { $('status').textContent = message }
+function screen(name) {
+  for (const id of ['access','account','admin']) $(id).hidden = id !== name
+  $('logout').hidden = name==='access'
+}
+async function request(action, data) {
+  const response = await fetch(endpoint+action,data ? {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+  } : {cache:'no-store'})
+  const result = await response.json()
+  if (!response.ok) {
+    if (response.status===401 && action!=='login') signout()
+    throw Error(result.error||'Bitte später erneut versuchen.')
+  }
+  return result
+}
+function showAuth() {
+  $('authTitle').textContent=admin?'Team-Login':register?'Deine Laufkarte':'Willkommen zurück'
+  $('guide').textContent=admin?'Melde dich für den Check-in an.':register?
+    'Wähle einen Laufnamen und ein Passwort. Zeig uns nach dem Lauf deinen QR-Code und wir stempeln deine Karte vor Ort.':
+    'Melde dich mit deinem Laufnamen und Passwort an, um deine Stempelkarte zu öffnen.'
+  $('runner').hidden=admin
+  $('auth').elements.alias.disabled=admin
+  $('auth').elements.password.autocomplete=register?'new-password':'current-password'
+  $('passwordLabel').textContent=admin?'Team-Passwort':'Passwort'
+  $('submit').textContent=register?'Karte erstellen':'Anmelden'
+  $('switch').hidden=admin
+  $('switch').textContent=register?'Ich habe eine Karte · Anmelden':'Neu dabei? Karte erstellen'
+  screen('access')
+}
+if (admin) {
+  $('other').href='/stempelkarte/'
+  $('other').textContent='Zur Laufkarte'
+  document.title='Team · Kassel United'
+}
+$('switch').onclick=()=>{register=!register;statusText('');showAuth()}
+function signout() {
+  const initial = generation===0 && $('account').hidden && $('admin').hidden
+  generation++
+  clearInterval(timer); timer=null; clearTimeout(expiry); stopScan()
+  current=null; ticket=null
+  $('qr').removeAttribute('src')
+  $('confirm').hidden=true
+  $('check').reset()
+  $('recent').replaceChildren()
+  $('days').replaceChildren()
+  register=initial && !admin; showAuth()
+}
+$('logout').onclick=async()=>{
+  try { await request('logout',{}); signout(); statusText('Abgemeldet.') }
+  catch { statusText('Abmeldung fehlgeschlagen. Verbindung prüfen.') }
+}
+$('auth').onsubmit=async e=>{
+  e.preventDefault()
+  $('submit').disabled=true
+  try {
+    await request(register?'register':'login',Object.fromEntries(new FormData(e.target)))
+    e.target.reset(); statusText(''); await refresh()
+  } catch(error) { statusText(error.message) }
+  finally { $('submit').disabled=false }
+}
+function item(text,info) {
+  const li=document.createElement('li'), detail=document.createElement('span')
+  li.textContent=text;detail.textContent=info;li.append(detail);return li
+}
+function clearTicket() {
+  $('qr').hidden=true; $('code').textContent='Code abgelaufen'
+  $('expires').textContent='Bitte online aktualisieren'
+}
+function renderCard(card) {
+  screen('account')
+  const count=card.days.length, start=count?Math.floor((count-1)/10)*10:0
+  $('alias').textContent='@'+card.alias
+  $('count').textContent=count
+  $('unit').textContent=count===1?'Run':'Runs'
+  $('dots').replaceChildren(...Array.from({length:10},(_,i)=>{
+    const dot=document.createElement('span')
+    const done=start+i<count
+    dot.className=done?'done':''
+    dot.textContent=done?'✓':start+i+1
+    return dot
+  }))
+  $('state').textContent=card.days.includes(card.day)?'Heute gestempelt ✓':'Bereit zum Scannen'
+  $('days').replaceChildren(...card.days.map((d,i)=>item(date.format(new Date(d)),'Lauf '+(count-i))))
+  $('history').hidden=!count
+  if(ticket!==card.code) {
+    ticket=card.code
+    $('qr').src=card.qr
+  }
+  $('qr').hidden=false
+  $('code').textContent=card.code.slice(0,5)+' '+card.code.slice(5)
+  $('expires').textContent='Code gültig bis '+new Date(card.expires).toLocaleTimeString('de-DE')
+  clearTimeout(expiry)
+  expiry=setTimeout(()=>{clearTicket();refresh()},Math.max(500,card.expires-Date.now()+200))
+}
+function renderTeam(data) {
+  screen('admin')
+  $('today').textContent='Kassel United · '+date.format(new Date(data.day))
+  $('total').textContent=data.rows.length
+  $('recent').replaceChildren(...data.rows.map(r=>item('@'+r.alias,clock.format(new Date(r.created.replace(' ','T')+'Z')))))
+}
+async function refresh() {
+  const version=generation
+  try {
+    const data=await request(admin?'today':'card')
+    if(version!==generation) return
+    if(admin) renderTeam(data)
+    else renderCard(data)
+    if (!timer) timer=setInterval(()=>{if(!document.hidden)refresh()},8000)
+    if ($('status').textContent.startsWith('Keine Verbindung')) statusText('')
+  } catch {
+    if(version===generation) {
+      statusText('Keine Verbindung. Bitte erneut versuchen.')
+      if($('account').hidden && $('admin').hidden) showAuth()
+    }
+  }
+}
+$('refresh').onclick=refresh
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) stopScan()
+  else if($('access').hidden) refresh()
+})
+addEventListener('pagehide',stopScan)
+addEventListener('pageshow',e=>{ if(e.persisted) refresh() })
+async function check(code) {
+  stopScan()
+  current=null; $('confirm').hidden=true
+  try {
+    const found=await request('check',{code})
+    current={...found,code}
+    $('who').textContent='@'+found.alias
+    $('give').disabled=found.stamped
+    $('give').textContent=found.stamped?'Heute schon gestempelt':'Stempel vergeben'
+    $('confirm').hidden=false
+    statusText('')
+    $('confirm').scrollIntoView({block:'nearest'})
+  }catch(error){statusText(error.message)}
+}
+$('check').onsubmit=e=>{e.preventDefault();check(e.target.elements.code.value)}
+$('check').oninput=()=>{current=null;$('confirm').hidden=true}
+$('give').onclick=async()=>{
+  if(!current)return
+  $('give').disabled=true
+  try {
+    const data=await request('stamp',current)
+    statusText('@'+data.alias+(data.added?' · Stempel vergeben ✓':' · Heute schon gestempelt'))
+    $('confirm').hidden=true; $('check').reset();current=null
+    await refresh()
+  } catch(error){statusText(error.message);$('give').disabled=false}
+}
+function stopScan() {
+  stream?.getTracks().forEach(track=>track.stop())
+  stream=null
+  $('scanner').srcObject=null; $('scanner').hidden=true
+  $('scan').textContent='QR-Code scannen'
+}
+async function loadScanner() {
+  if(window.jsQR)return
+  await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='jsQR.js'; script.onload=resolve;script.onerror=reject;document.head.append(script)
+  })
+}
+$('scan').onclick=async()=>{
+  if(stream) return stopScan()
+  const video=$('scanner')
+  $('confirm').hidden=true;current=null;statusText('')
+  $('scan').disabled=true
+  try {
+    await loadScanner()
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+    if(document.hidden || $('admin').hidden) return stopScan()
+    video.hidden=false; video.srcObject=stream
+    await video.play()
+    $('scan').textContent='Kamera schließen'
+    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true})
+    const capture=stream
+    function scan() {
+      if(!stream || stream!==capture) return
+      if(video.readyState>=2 && video.videoWidth){
+        const scale=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight))
+        canvas.width=video.videoWidth*scale; canvas.height=video.videoHeight*scale
+        ctx.drawImage(video,0,0,canvas.width,canvas.height)
+        const result=window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)
+        if(result && /^KU:[0-9A-F]{10}$/.test(result.data))return check(result.data)
+      }
+      setTimeout(scan,150)
+    }
+    scan()
+  } catch {stopScan();statusText('Kamera nicht verfügbar. Gib den Code unter dem QR-Code ein.')}
+  finally {$('scan').disabled=false}
+}
+addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault()
+  $('install').hidden=false
+  $('install').onclick=async()=>{await event.prompt();$('install').hidden=true}
+})
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/stempelkarte/sw.js').catch(()=>{})
+refresh()

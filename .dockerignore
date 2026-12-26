@@ -7,3 +7,5 @@ api
 .env.*
 vercel.json
 *.log
+run-card/node_modules
+!run-card/package*.json

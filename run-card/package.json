@@ -1,0 +1,19 @@
+{
+  "name": "naser-wallet",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.cjs",
+  "scripts": {
+    "test": "node --test test.cjs card.test.cjs",
+    "start": "node server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "passkit-generator": "^3.7.2",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),open=require('./db.cjs')
+test('one stamp per runner, program and run',()=>{
+ const db=open(':memory:'),a=db.add('ku','Nora'),b=db.add('ku','Tim'),c=db.add('other','Nora')
+ assert.equal(a,db.add('ku',' nora '));assert.notEqual(a,c)
+ assert.equal(db.stamp('ku',a,'2026-12-27'),1)
+ assert.equal(db.stamp('ku',a,'2026-12-27'),0)
+ assert.equal(db.stamp('ku',b,'2026-12-27'),1)
+ assert.throws(()=>db.stamp('ku',c,'2026-12-27'))
+ assert.throws(()=>db.stamp('ku',a,'2026-02-31'))
+ db.stamp('ku',a,'2027-01-03')
+ assert.deepEqual(db.list('ku').map(m=>m.days.length),[1,2])
+ db.close()
+})
