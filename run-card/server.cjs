@@ -3,6 +3,7 @@ const path = require('node:path')
 const http = require('node:http')
 const { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
+const wallet=require('./wallet.cjs')
 const qr = require('qrcode')
 const open = require('./db.cjs')
 const program = 'kassel-united'
@@ -135,16 +136,30 @@ function app({file, admin, origin, website, api, now = Date.now}) {
      if (post && name===(staff?'api/admin/logout':'api/logout')) {
        query('DELETE FROM session WHERE token=?').run(hash(token)); cookie('',0); return json({ok:true})
      }
-     if (!post && name==='api/card') {
+     if (!post && ['api/card','api/apple','api/google'].includes(name)) {
        const {alias}=query('SELECT alias FROM member WHERE id=? AND program=?').get(id,program)
        const days=query('SELECT day FROM stamp s JOIN run r ON s.run=r.id WHERE member=? ORDER BY day DESC').all(id).map(row=>row.day)
+       if(name!=='api/card'){
+         const provider=name.slice(4)
+         if(!wallet.available()[provider]) return fail('Wallet noch nicht eingerichtet.',503)
+         try {
+           const result=wallet.issue(provider,{id,alias,count:days.length,origin})
+           if(provider==='google'){
+             res.writeHead(303,{'Location':result,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'})
+             return res.end()
+           }
+           res.setHeader('Content-Disposition','attachment; filename="Kassel-United.pkpass"')
+           return send(200,'application/vnd.apple.pkpass',result)
+         } catch {return fail('Wallet konnte nicht erstellt werden.',503)}
+       }
+       const runs=query('SELECT day FROM run WHERE program=? AND day<=? ORDER BY day DESC').all(program,day).map(r=>r.day)
        let ticket=query('SELECT code,expires FROM ticket WHERE member=? AND expires>?').get(id,t)
        if (!ticket) {
          const code=randomBytes(5).toString('hex').toUpperCase()
          ticket={code,expires:t+3*60000}
          query('INSERT OR REPLACE INTO ticket VALUES(?,?,?)').run(id,code,ticket.expires)
        }
-       return json({alias,days,day,...ticket,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
+       return json({alias,days,runs,wallet:wallet.available(),day,...ticket,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
      }
      if (!post && name==='api/admin/today') {
        const rows=query('SELECT alias,created FROM stamp s JOIN member m ON s.member=m.id JOIN run r ON s.run=r.id WHERE r.program=? AND day=? ORDER BY s.rowid DESC').all(program,day)

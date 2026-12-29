@@ -28,11 +28,17 @@ test('Registration, isolation, staff check-in, expiry and Berlin midnight', asyn
   await call('admin/login',{password:'wrong'},'',401)
   const team=(await call('admin/login',{password:admin})).session
   await call('card',null,team,401)
+  await call('apple',null,'',401)
+  await call('google',null,'',401)
   const id={code:'KU:'+card.code}
   const checked=(await call('admin/check',id,team)).data
   const stamp={...id,...checked}
   await call('admin/stamp',{...stamp,day:'2026-12-04'},team,409)
   const results=await Promise.all([call('admin/stamp',stamp,team),call('admin/stamp',stamp,team)])
+  const other=(await call('card',null,b)).data
+  assert.deepEqual(other.runs,['2026-12-20'])
+  assert.deepEqual(other.days,[])
+  assert.deepEqual((await call('card',null,a)).data.days,['2026-12-20'])
   assert.equal(results.filter(r=>r.data.added).length,1)
   assert.equal((await call('admin/today',null,team)).data.rows.length,1)
   assert.deepEqual((await call('card',null,b)).data.days,[])

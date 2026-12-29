@@ -3,7 +3,8 @@ const admin = location.pathname === '/stempelkarte/admin/'
 const endpoint = '/stempelkarte/api/' + (admin ? 'admin/' : '')
 const date = new Intl.DateTimeFormat('de-DE',{dateStyle:'long', timeZone:'Europe/Berlin'})
 const clock = new Intl.DateTimeFormat('de-DE',{timeStyle:'short', timeZone:'Europe/Berlin'})
-let register = !admin, current, stream, timer, expiry, ticket, generation = 0
+const startRegistration = !admin && !new URLSearchParams(location.search).has("login")
+let register = startRegistration, current, stream, timer, expiry, ticket, generation = 0
 const statusText = message => { $('status').textContent = message }
 function screen(name) {
   for (const id of ['access','account','admin']) $(id).hidden = id !== name
@@ -24,7 +25,7 @@ function showAuth() {
   $('authTitle').textContent=admin?'Team-Login':register?'Deine Laufkarte':'Willkommen zurück'
   $('guide').textContent=admin?'Melde dich für den Check-in an.':register?
     'Wähle einen Laufnamen und ein Passwort. Zeig uns nach dem Lauf deinen QR-Code und wir stempeln deine Karte vor Ort.':
-    'Melde dich mit deinem Laufnamen und Passwort an, um deine Stempelkarte zu öffnen.'
+    'Melde dich mit deinem Laufnamen und Passwort an, um deine Läufe und Stempel zu sehen.'
   $('runner').hidden=admin
   $('auth').elements.alias.disabled=admin
   $('auth').elements.password.autocomplete=register?'new-password':'current-password'
@@ -50,7 +51,7 @@ function signout() {
   $('check').reset()
   $('recent').replaceChildren()
   $('days').replaceChildren()
-  register=initial && !admin; showAuth()
+  register=initial && startRegistration; showAuth()
 }
 $('logout').onclick=async()=>{
   try { await request('logout',{}); signout(); statusText('Abgemeldet.') }
@@ -87,8 +88,17 @@ function renderCard(card) {
     return dot
   }))
   $('state').textContent=card.days.includes(card.day)?'Heute gestempelt ✓':'Bereit zum Scannen'
-  $('days').replaceChildren(...card.days.map((d,i)=>item(date.format(new Date(d)),'Lauf '+(count-i))))
-  $('history').hidden=!count
+  const runs=card.runs||card.days
+  const attended=new Set(card.days)
+  $('days').replaceChildren(...runs.map(d=>{
+    const checked=attended.has(d)
+    const row=item(date.format(new Date(d)),checked?'✓ Dabei':d===card.day?'Check-in offen':'Kein Check-in')
+    row.classList.toggle('checked',checked)
+    return row
+  }))
+  if(!runs.length) $('days').append(item('Noch keine Läufe erfasst.',''))
+  for(const key of ['apple','google']) $(key).hidden=!card.wallet?.[key]
+  $('wallet').hidden=!card.wallet?.apple && !card.wallet?.google
   if(ticket!==card.code) {
     ticket=card.code
     $('qr').src=card.qr

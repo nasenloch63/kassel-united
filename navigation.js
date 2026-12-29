@@ -2,6 +2,12 @@
   const header = document.querySelector('.header');
   const links = header.querySelector('.mobile-pages, .navlinks');
   const row = header.querySelector('.nav');
+  if(!header.querySelector('.ku-login')){
+    const account=document.createElement('a');
+    account.href='/stempelkarte/?login';
+    account.textContent='Anmelden';
+    links.prepend(account);
+  }
   const compact = matchMedia(links.matches('.mobile-pages') ? '(max-width: 1150px)' : '(max-width: 820px)');
   const toggle = document.createElement('button');
   toggle.type = 'button';

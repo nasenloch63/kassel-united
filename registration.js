@@ -80,6 +80,10 @@
     if (form.dataset.registration==='run') {
       fetch('/stempelkarte/api/card').then(r=>r.ok?r.json():null).then(card=>{
         if (!card?.alias) return;
+        const login=document.querySelector('.ku-login');
+        if(login) login.textContent='Meine Karte';
+        const entry=document.getElementById('card-entry');
+        if(entry) entry.hidden=true;
         const label=document.createElement('label');
         label.className='check-label';
         const box=document.createElement('input');

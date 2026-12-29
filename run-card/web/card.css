@@ -64,3 +64,10 @@ footer a{padding:10px 0}
  #alias{font-size:18px}.board{padding:22px}#admin .copy{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
+
+#wallet a{display:flex;align-items:center;justify-content:center;text-align:center;padding:13px 10px;margin:10px 0;background:#111;color:white;border-radius:14px;font-weight:bold}
+#days li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+#days .checked span{background:var(--accent);color:#111;padding:4px 10px;border-radius:18px}
+#history p,#wallet p{font-size:14px;color:var(--muted)}
+#alias{overflow-wrap:anywhere;min-width:0}
+@media(max-width:740px){#access .portrait{order:1;min-height:160px}#access input{font-size:16px}#logout,#switch{min-height:44px}#access .copy,.card,.copy{min-width:0}header .brand{font-size:11px}}
