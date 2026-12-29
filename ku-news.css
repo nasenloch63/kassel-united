@@ -1,0 +1,11 @@
+.ku-news{margin:24px 0 32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ku-news a{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:start;gap:12px;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 24%,transparent);border-radius:16px;padding:clamp(16px,2vw,26px);background:color-mix(in srgb,currentColor 4%,transparent)}
+.ku-news a:hover,.ku-news a:focus-visible{border-color:currentColor}
+.ku-news time{font:600 12px/1.35 system-ui;letter-spacing:.06em;text-transform:uppercase;width:100%}
+.ku-news time span{float:right}
+.ku-news strong{font:700 clamp(20px,2vw,30px)/1.12 system-ui;letter-spacing:-.04em}
+.ku-news small{margin-top:auto;font:500 14px/1.45 system-ui;opacity:.8}
+.ku-social{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;margin:32px 0 0}
+.ku-social a{text-decoration:underline;text-underline-offset:4px;color:inherit}
+@media(max-width:850px){.ku-news{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.ku-news{grid-template-columns:1fr;gap:8px}.ku-news a{gap:7px}}
