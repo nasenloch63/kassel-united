@@ -9,3 +9,4 @@
 .ku-social a{text-decoration:underline;text-underline-offset:4px;color:inherit}
 @media(max-width:850px){.ku-news{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.ku-news{grid-template-columns:1fr;gap:8px}.ku-news a{gap:7px}}
+@media(min-width:1100px){.ku-news a:first-child:nth-last-child(7){grid-column:span 2}.ku-news:has(>a:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
