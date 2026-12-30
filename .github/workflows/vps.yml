@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat index.html navigation.js gallery.js galerie.html theme.css api/server.mjs nginx.conf | sha256sum | cut -d ' ' -f1 > build-version.txt
+          cat index.html navigation.js gallery.js galerie.html theme.css api/server.mjs nginx.conf admin.html admin.js run-card/web/index.html run-card/web/app.js run-card/web/card.css run-card/server.cjs run-card/profile.cjs api/registration.mjs | sha256sum | cut -d ' ' -f1 > build-version.txt
           check() {
             local file path
             for file in build-version.txt index.html navigation.js gallery.js galerie.html theme.css; do
