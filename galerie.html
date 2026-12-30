@@ -30,7 +30,17 @@
 <link rel="stylesheet" href="/navigation.css">
 <script src="/navigation.js" defer></script>
 <link rel="stylesheet" href="/ku-news.css?v=20261229">
-</head>
+<style>
+.hr-short{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(20px,4vw,48px);background:linear-gradient(130deg,#212123,#101011);border:1px solid #ffffff24;border-radius:22px}
+.hr-short small{letter-spacing:.13em;font:600 11px system-ui}
+.hr-short h2{max-width:18ch;font:750 clamp(26px,4vw,52px)/1.04 system-ui;letter-spacing:-.04em;margin:18px 0}
+.hr-short p{color:#ccc;max-width:36ch;margin-bottom:16px}
+.hr-short a{text-decoration:underline;text-underline-offset:5px}
+.hr-short :is(button,iframe){width:min(100%,290px);aspect-ratio:9/16;border:none;border-radius:16px;flex:none}
+.hr-short button{background:linear-gradient(#0005,#000b),url('/hero-480.webp') center/cover;color:white;display:grid;place-content:center;justify-items:center;gap:14px;font:700 16px system-ui;cursor:pointer}
+.hr-short button span{background:white;color:black;border-radius:50%;padding:22px;line-height:1}
+@media(max-width:700px){.hr-short{flex-direction:column;align-items:start}.hr-short :is(button,iframe){align-self:center}}
+</style></head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="header">
@@ -50,6 +60,12 @@
     <div><h1>Echte Momente.<br><span>Unsere Crew.</span></h1></div>
     <p class="lead">Fotos und Videos von unseren Sonntagsläufen an der Orangerie und in der Karlsaue.</p>
   </div>
+  <section class="hr-short" aria-labelledby="hr-title">
+    <div><small>HESSENSCHAU · YOUTUBE SHORT</small><h2 id="hr-title">Kassel United in der hessenschau</h2>
+    <p>Erst beim Abspielen verbindet sich dein Browser mit YouTube.</p>
+    <a href="https://www.youtube.com/shorts/Vsw0IEXzbGE" target="_blank" rel="noopener noreferrer">Direkt auf YouTube ansehen ↗</a></div>
+    <button id="hr-play" type="button" aria-label="hessenschau-Short abspielen"><span>▶</span>Short abspielen</button>
+  </section>
   <section aria-label="Dezember 2026"><div class="ku-social"><h2 style="margin:0;font:700 22px/1.2 system-ui">Dezember auf Instagram &amp; TikTok</h2><a href="https://www.tiktok.com/@kasselunited" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div><div class="ku-news"><a href="https://www.instagram.com/p/Dhg5_7JDP3N/" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-29">29. Dez 2026 <span aria-hidden="true">↗</span></time><strong>Unser Jahr in 17 Bildern</strong><small>Jahresrückblick · @kassel.united</small></a>
 <a href="https://www.instagram.com/p/DhfTUs3NeNg/" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-28">28. Dez 2026 <span aria-hidden="true">↗</span></time><strong>Momente, die bleiben</strong><small>Reel · @strongwithselin</small></a>
 <a href="https://www.instagram.com/p/Dhdos7Wt38q/" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-27">27. Dez 2026 <span aria-hidden="true">↗</span></time><strong>Der letzte Lauf vor 2027</strong><small>Reel · @strongwithselin</small></a>
@@ -178,7 +194,7 @@
     <p class="viewer-caption" id="viewer-caption" aria-live="polite"></p>
   </div>
 </dialog>
-<script src="/gallery.js" defer></script>
+<script src="/gallery.js?v=hr1" defer></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

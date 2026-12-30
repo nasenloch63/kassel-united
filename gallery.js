@@ -1,3 +1,13 @@
+document.getElementById('hr-play')?.addEventListener('click',function(){
+  const frame=document.createElement('iframe');
+  frame.title='hessenschau – Kassel United';
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.youtube-nocookie.com/embed/Vsw0IEXzbGE?autoplay=1&playsinline=1';
+  this.replaceWith(frame);
+  frame.focus();
+});
 (() => {
   const MONTHS_DE = [
     'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',

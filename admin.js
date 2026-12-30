@@ -124,6 +124,19 @@
       const m=members.get(r.cardId);
       const tr=row('archive',[r.kind==='run'?r.event:'Fight Night',r.name||[r.firstName,r.lastName].filter(Boolean).join(' '),
         [r.email,r.phone,r.instagram].filter(Boolean).join(' · '),date(r.createdAt),r.attended?'Dabei':'–',m?'@'+m.alias+' · '+(m.days||'Noch keine Stempel'):'–']);
+      if(tr && m?.pending){
+        const btn=document.createElement('button');btn.type='button';btn.textContent='Aktivierungslink kopieren';
+        btn.onclick=async()=>{
+          btn.disabled=true;
+          try{
+            const {token}=await api('registration','activate-card',{member:m.id});
+            const invite='Dein Laufname ist @'+m.alias+'. Lege innerhalb von 30 Minuten dein Passwort fest und melde dich an: https://kassel-united.de/stempelkarte/#reset='+token;
+            try{await navigator.clipboard.writeText(invite);btn.textContent='Kopiert · 30 Min. gültig'}
+            catch{prompt('Nur persönlich weitergeben',invite)}
+          }catch(e){setStatus(e.message)}finally{btn.disabled=false}
+        };
+        tr.cells[5].append(document.createElement('br'),btn);
+      }
       if(tr && r.kind==='run' && !r.cardId){
         const btn=document.createElement('button');
         btn.type='button';btn.textContent='Karte zuordnen';

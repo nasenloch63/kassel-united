@@ -1,6 +1,6 @@
 import {checkIn,berlinDay} from './checkin.mjs';
 import {getSqlite} from './_shared.mjs';
-import { createHmac, randomBytes, randomInt, randomUUID, scryptSync } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, scryptSync } from 'node:crypto';
 import {
   authenticated,
   equal,
@@ -127,7 +127,7 @@ export default async function handler(req, res) {
       const selectedRun = reqRun && isIsoDate(reqRun) ? reqRun : activeRun;
       return send(200, {
         registrations: state.registrations,
-        members: getSqlite().prepare(`SELECT m.id,m.alias,p.created,p.email,p.info,length(p.photo)>0 AS hasPhoto,
+        members: getSqlite().prepare(`SELECT m.id,m.alias,EXISTS(SELECT 1 FROM cards.credential c WHERE c.member=m.id AND c.salt='pending') AS pending,p.created,p.email,p.info,length(p.photo)>0 AS hasPhoto,
           (SELECT group_concat(r.day, ', ' ORDER BY r.day DESC) FROM cards.stamp s JOIN cards.run r ON s.run=r.id WHERE s.member=m.id) AS days
           FROM cards.member m LEFT JOIN cards.profile p ON p.member=m.id
           WHERE m.program='kassel-united' ORDER BY p.created DESC,m.alias`).all().map(row=>({...row,info:JSON.parse(row.info||'{}')})),
@@ -207,6 +207,15 @@ export default async function handler(req, res) {
 
     if (!authenticated(req)) fail('Bitte anmelden.', 401);
 
+    if(action==='activate-card'){
+      const db=getSqlite();
+      const token=randomBytes(32).toString('hex');
+      const result=db.prepare(`INSERT OR REPLACE INTO cards.recovery(member,kind,email,digest,expires)
+        SELECT member,'reset','',?,? FROM cards.credential WHERE member=? AND salt='pending'`)
+        .run(createHash('sha256').update(token).digest('hex'),Date.now()+1800000,b.member);
+      if(!result.changes)fail('Karte bereits aktiviert oder nicht gefunden.',409);
+      return send(200,{token});
+    }
     if(action==='link-card'){
       const m=getSqlite().prepare("SELECT id,alias FROM cards.member WHERE id=? AND program='kassel-united'").get(b.member);
       if(!m)fail('Laufkonto nicht gefunden.',404);

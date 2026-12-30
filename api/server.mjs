@@ -1,3 +1,4 @@
+import {provision} from './legacy-cards.mjs';
 import { randomBytes, scryptSync } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,4 +47,5 @@ const server = card({
   api
 });
 getSqlite().prepare('ATTACH DATABASE ? AS cards').run(join(KU_DATA,'run-card.sqlite'));
+try{console.log('Legacy run cards created:',provision(getSqlite()))}catch{console.error('Run card import rolled back')}
 server.listen(Number(PORT), '127.0.0.1');
