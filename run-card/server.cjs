@@ -28,6 +28,21 @@ function app({file, admin, origin, website, api, now = Date.now}) {
    'CREATE TABLE IF NOT EXISTS credential(member TEXT PRIMARY KEY REFERENCES member, salt TEXT NOT NULL, secret BLOB NOT NULL);' +
    'CREATE TABLE IF NOT EXISTS session(token TEXT PRIMARY KEY, member TEXT NOT NULL, expires INTEGER NOT NULL);' +
    'CREATE TABLE IF NOT EXISTS ticket(member TEXT PRIMARY KEY REFERENCES member, code TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL);')
+ // Keep both scanners compatible without reviving old temporary codes.
+ const permanent=Number.MAX_SAFE_INTEGER
+ function assignCard(id){
+   for(let i=0;i<8;i++){
+     const code=randomBytes(5).toString('hex').toUpperCase()
+     if(query('UPDATE OR IGNORE ticket SET code=?,expires=? WHERE member=? AND expires<>? AND code<>?').run(code,permanent,id,permanent,code).changes ||
+        query('INSERT OR IGNORE INTO ticket VALUES(?,?,?)').run(id,code,permanent).changes) return
+   }
+   throw Error('Kartencode konnte nicht vergeben werden')
+ }
+ db.exec('BEGIN IMMEDIATE')
+ try {
+   for(const {id} of query('SELECT m.id FROM member m LEFT JOIN ticket k ON k.member=m.id WHERE m.program=? AND (k.expires IS NULL OR k.expires<>?)').all(program,permanent)) assignCard(id)
+   db.exec('COMMIT')
+ } catch(e){db.exec('ROLLBACK');throw e}
  const profile=require('./profile.cjs')(db,origin,now)
  const attempts = new Map()
  const server = http.createServer(async(req,res) => {
@@ -130,6 +145,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
            db.exec('ROLLBACK')
            return fail('Dieser Laufname ist vergeben. Bitte anmelden oder einen anderen wählen.',409)
          }
+         assignCard(id)
          query('INSERT INTO credential VALUES(?,?,?)').run(id,salt,secret)
          query('INSERT INTO profile(member,created) VALUES(?,?)').run(id,new Date(t).toISOString())
          db.exec('COMMIT')
@@ -146,11 +162,13 @@ function app({file, admin, origin, website, api, now = Date.now}) {
      if (!post && ['api/card','api/apple','api/google'].includes(name)) {
        const {alias}=query('SELECT alias FROM member WHERE id=? AND program=?').get(id,program)
        const days=query('SELECT day FROM stamp s JOIN run r ON s.run=r.id WHERE member=? ORDER BY day DESC').all(id).map(row=>row.day)
+       const ticket=query('SELECT code FROM ticket WHERE member=?').get(id)
+       // Old web clients use expires as a refresh timer. It does not expire the code.
        if(name!=='api/card'){
          const provider=name.slice(4)
          if(!wallet.available()[provider]) return fail('Wallet noch nicht eingerichtet.',503)
          try {
-           const result=wallet.issue(provider,{id,alias,count:days.length,origin})
+           const result=wallet.issue(provider,{id,alias,code:ticket.code,count:days.length,origin})
            if(provider==='google'){
              res.writeHead(303,{'Location':result,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'})
              return res.end()
@@ -160,13 +178,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
          } catch {return fail('Wallet konnte nicht erstellt werden.',503)}
        }
        const runs=query('SELECT day FROM run WHERE program=? AND day<=? ORDER BY day DESC').all(program,day).map(r=>r.day)
-       let ticket=query('SELECT code,expires FROM ticket WHERE member=? AND expires>?').get(id,t)
-       if (!ticket) {
-         const code=randomBytes(5).toString('hex').toUpperCase()
-         ticket={code,expires:t+3*60000}
-         query('INSERT OR REPLACE INTO ticket VALUES(?,?,?)').run(id,code,ticket.expires)
-       }
-       return json({alias,days,runs,wallet:wallet.available(),day,...ticket,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
+       return json({alias,days,runs,wallet:wallet.available(),day,...ticket,expires:t+86400000,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
      }
      if (!post && name==='api/admin/today') {
        const rows=query('SELECT alias,created FROM stamp s JOIN member m ON s.member=m.id JOIN run r ON s.run=r.id WHERE r.program=? AND day=? ORDER BY s.rowid DESC').all(program,day)

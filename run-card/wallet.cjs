@@ -9,7 +9,7 @@ function available(){
     google:!!(env.KU_GOOGLE_CLASS_ID && file(env.KU_GOOGLE_CREDENTIALS))
   }
 }
-function issue(provider,{id,alias,count,origin}){
+function issue(provider,{id,alias,count,origin,code}){
   const serial=createHash('sha256').update('ku-wallet:'+id).digest('hex').slice(0,32)
   const link=origin+'/stempelkarte/?login'
   if(provider==='apple'){
@@ -30,13 +30,14 @@ function issue(provider,{id,alias,count,origin}){
   const credentials=JSON.parse(fs.readFileSync(env.KU_GOOGLE_CREDENTIALS,'utf8'))
   const classId=env.KU_GOOGLE_CLASS_ID
   const label=value=>({defaultValue:{language:'de-DE',value}})
-  const object={id:classId.split('.')[0]+'.ku_'+serial+'_'+count,classId,state:'ACTIVE',
+  const object={id:classId.split('.')[0]+'.ku_'+serial,classId,state:'ACTIVE',
     hexBackgroundColor:'#111111',cardTitle:label('Kassel United'),header:label('@'+alias),
-    textModulesData:[{id:'runs',header:'Stempel beim Speichern',body:String(count)}],
-    linksModuleData:{uris:[{id:'card',uri:link,description:'Aktuelle Stempel und QR-Code'}]}}
+    barcode:{type:'QR_CODE',value:'KU:'+code,alternateText:code},
+    logo:{sourceUri:{uri:origin+'/stempelkarte/icon-512.png'}},
+    linksModuleData:{uris:[{id:'card',uri:link,description:'Aktuellen Stempelstand ansehen'}]}}
   const encode=data=>Buffer.from(JSON.stringify(data)).toString('base64url')
   const token=encode({alg:'RS256',typ:'JWT'})+'.'+encode({iss:credentials.client_email,aud:'google',
-    typ:'savetowallet',iat:Math.floor(Date.now()/1000),origins:[new URL(origin).hostname],payload:{genericObjects:[object]}})
+    typ:'savetowallet',iat:Math.floor(Date.now()/1000),origins:[new URL(origin).hostname],payload:{genericClasses:[{id:classId}],genericObjects:[object]}})
   return 'https://pay.google.com/gp/v/save/'+token+'.'+sign('RSA-SHA256',Buffer.from(token),credentials.private_key).toString('base64url')
 }
 module.exports={available,issue}

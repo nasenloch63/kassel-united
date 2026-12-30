@@ -11,7 +11,7 @@ Die Webkarte funktioniert unabhängig von den Wallets. Für die Wallets die folg
 
 ## Google Wallet
 
-- KU_GOOGLE_CLASS_ID als vollständige ID einer bestehenden GenericClass im Format issuerId.className
+- KU_GOOGLE_CLASS_ID als vollständige ID einer GenericClass im Format issuerId.className. Die Klasse wird beim Speichern im signierten Link mitgeliefert.
 - KU_GOOGLE_CREDENTIALS als Dateipfad zur JSON-Schlüsseldatei eines für diesen Aussteller freigeschalteten Dienstkontos. Google Wallet API aktivieren und vor öffentlicher Ausgabe Veröffentlichung freigeben lassen.
 
-Nach dem Deployment mit einem Testkonto auf iPhone und Android speichern und den Link zur Live-Karte prüfen. Der Pass enthält den Laufnamen und den Stand beim Speichern. Es gibt keine Push-Aktualisierung. Bei einem neuen Stand auf Android entsteht ein neues Objekt, alte Karten ggf. entfernen. Die rotierenden QR-Codes bleiben ausschließlich in der angemeldeten Webkarte.
+Google Wallet verwendet pro Mitglied ein stabiles Objekt mit demselben QR-Code wie die Webkarte. Der Link öffnet den aktuellen Stempelstand. Apple zeigt den Stand beim Speichern. Es gibt keine Push-Aktualisierung. Beim ersten Start werden vorherige Kurzzeitcodes einmalig ersetzt. Bereits geöffnete Karten neu laden.

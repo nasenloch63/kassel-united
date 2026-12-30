@@ -39,7 +39,7 @@
       <h1><span id="count"></span> <span id="unit">Runs</span></h1>
       <div id="dots" aria-hidden="true"></div>
       <div class="ticket">
-        <img id="qr" width="192" height="192" alt="Dein persönlicher QR-Code für den heutigen Check-in">
+        <img id="qr" width="192" height="192" alt="Dein persönlicher QR-Code für den Check-in">
         <strong id="code"></strong><span id="expires"></span>
       </div>
       <div class="row"><span id="state"></span><button class="link" id="refresh">Aktualisieren</button></div>
@@ -62,13 +62,13 @@
       <form id="verify"><label>E-Mail<input type="email" name="email" required autocomplete="email"></label><label>Aktuelles Passwort<input name="password" type="password" required autocomplete="current-password"></label><button>Bestätigungslink anfordern</button></form></details>
       <h2>Meine Stempel</h2>
       <p id="help">Zeig dem Team nach dem Lauf deinen Code. Pro Lauftag bekommst du einen Stempel.</p>
-      <div id="wallet" hidden><a hidden id="apple" href="api/apple">Zu Apple Wallet hinzufügen</a><a hidden id="google" href="api/google">Zu Google Wallet hinzufügen</a><p>Die Wallet zeigt den Stand beim Speichern. Öffne für den aktuellen QR-Code die Webkarte.</p></div><details id="history" open><summary>Meine Läufe</summary><p>Hier siehst du die erfassten Lauftage. „Kein Check-in“ heißt, dass für deine Karte kein Stempel vorliegt.</p><ul id="days"></ul></details>
+      <div id="wallet" hidden><a hidden id="apple" href="api/apple">Zu Apple Wallet hinzufügen</a><a hidden id="google" href="api/google">Zu Google Wallet hinzufügen</a><p>Mit Google Wallet kannst du direkt einchecken. Deinen aktuellen Stempelstand siehst du hier.</p></div><details id="history" open><summary>Meine Läufe</summary><p>Hier siehst du die erfassten Lauftage. „Kein Check-in“ heißt, dass für deine Karte kein Stempel vorliegt.</p><ul id="days"></ul></details>
       <details><summary>Zum Home-Bildschirm hinzufügen</summary>
         <p>Am iPhone die Karte in Safari öffnen. Auf „Teilen“ tippen, „Zu Home-Bildschirm hinzufügen“ wählen, „Als Web-App öffnen“ aktivieren und bestätigen.</p>
         <p>Auf Android in Chrome das Menü öffnen und „Zum Startbildschirm hinzufügen“ auswählen. Melde dich bei Bedarf wieder mit deinem Laufnamen an.</p>
         <button id="install" hidden>Web-App installieren</button>
       </details>
-      <p class="fine">Der Code wechselt alle drei Minuten. Für einen Stempel brauchst du eine Internetverbindung.</p>
+      <p class="fine">Dein QR-Code bleibt gleich. Zeig ihn nach dem Lauf dem Team und gib ihn nicht weiter.</p>
     </div>
   </section>
   <section id="admin" hidden>

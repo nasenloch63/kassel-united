@@ -4,7 +4,7 @@ const endpoint = '/stempelkarte/api/' + (admin ? 'admin/' : '')
 const date = new Intl.DateTimeFormat('de-DE',{dateStyle:'long', timeZone:'Europe/Berlin'})
 const clock = new Intl.DateTimeFormat('de-DE',{timeStyle:'short', timeZone:'Europe/Berlin'})
 const startRegistration = !admin && !new URLSearchParams(location.search).has("login")
-let register = startRegistration, current, stream, timer, expiry, ticket, generation = 0
+let register = startRegistration, current, stream, timer, ticket, generation = 0
 const statusText = message => { $('status').textContent = message }
 function screen(name) {
   for (const id of ['access','account','admin']) $(id).hidden = id !== name
@@ -47,7 +47,7 @@ function signout() {
   $('profileBox').open=false; $('emailBox').open=false
   const initial = generation===0 && $('account').hidden && $('admin').hidden
   generation++
-  clearInterval(timer); timer=null; clearTimeout(expiry); stopScan()
+  clearInterval(timer); timer=null; stopScan()
   current=null; ticket=null
   $('qr').removeAttribute('src')
   $('confirm').hidden=true
@@ -72,10 +72,6 @@ $('auth').onsubmit=async e=>{
 function item(text,info) {
   const li=document.createElement('li'), detail=document.createElement('span')
   li.textContent=text;detail.textContent=info;li.append(detail);return li
-}
-function clearTicket() {
-  $('qr').hidden=true; $('code').textContent='Code abgelaufen'
-  $('expires').textContent='Bitte online aktualisieren'
 }
 function renderCard(card) {
   screen('account')
@@ -109,9 +105,7 @@ function renderCard(card) {
   }
   $('qr').hidden=false
   $('code').textContent=card.code.slice(0,5)+' '+card.code.slice(5)
-  $('expires').textContent='Code gültig bis '+new Date(card.expires).toLocaleTimeString('de-DE')
-  clearTimeout(expiry)
-  expiry=setTimeout(()=>{clearTicket();refresh()},Math.max(500,card.expires-Date.now()+200))
+  $('expires').textContent='Dein persönlicher Kartencode'
 }
 function renderTeam(data) {
   screen('admin')
