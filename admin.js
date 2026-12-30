@@ -122,8 +122,21 @@
     }
     for(const r of regData.registrations.slice().reverse()){
       const m=members.get(r.cardId);
-      row('archive',[r.kind==='run'?r.event:'Fight Night',r.name||[r.firstName,r.lastName].filter(Boolean).join(' '),
-        [r.email,r.phone,r.instagram].filter(Boolean).join(' · '),date(r.createdAt),r.attended?'Dabei':'–',m?'@'+m.alias+' · '+(m.days||'Noch keine Stempel'):'Nicht verknüpft']);
+      const tr=row('archive',[r.kind==='run'?r.event:'Fight Night',r.name||[r.firstName,r.lastName].filter(Boolean).join(' '),
+        [r.email,r.phone,r.instagram].filter(Boolean).join(' · '),date(r.createdAt),r.attended?'Dabei':'–',m?'@'+m.alias+' · '+(m.days||'Noch keine Stempel'):'–']);
+      if(tr && r.kind==='run' && !r.cardId){
+        const btn=document.createElement('button');
+        btn.type='button';btn.textContent='Karte zuordnen';
+        btn.onclick=()=>{
+          const alias=prompt('Bestätigten Laufnamen für '+r.name+' eingeben');
+          if(!alias)return;
+          const owner=[...members.values()].find(x=>x.alias===alias.trim().replace(/^@/,'').toLowerCase());
+          if(!owner)return alert('Kein Laufkonto gefunden. Bitte zuerst eine Stempelkarte erstellen lassen.');
+          if(confirm(r.name+' am '+r.event+' mit @'+owner.alias+' verknüpfen? Die Teilnahme bleibt unverändert.'))
+            runAction(btn,async()=>{await api('registration','link-card',{id:r.id,member:owner.id});await refreshAll()});
+        };
+        tr.cells[5].replaceChildren(btn);
+      }
     }
     el('member-count').textContent='Laufkonten · '+el('members').rows.length+' / '+members.size;
     el('archive-count').textContent='Alle Anmeldungen · '+el('archive').rows.length+' / '+regData.registrations.length;

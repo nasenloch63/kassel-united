@@ -182,11 +182,9 @@ export default async function handler(req, res) {
       if (b.website) fail('Anmeldung konnte nicht verarbeitet werden.');
       const r = validate(b, activeRun);
       if (r.kind === 'run') {
-        if (b.linkCard) {
-          if (!req.card || req.card.alias!==b.linkCard) fail('Karte erneut öffnen oder Verknüpfung abwählen.',409);
-          r.cardId=req.card.id;
-          r.cardAlias=req.card.alias;
-        }
+        if(!req.card || req.card.alias!==b.linkCard) fail('Bitte Seite neu laden und mit deiner Laufkarte anmelden.',409);
+        r.cardId=req.card.id;
+        r.cardAlias=req.card.alias;
         const cms = await readCmsState().catch(() => null);
         if (cms?.runBanner?.registrationOpen === false) {
           fail('Die Anmeldung für diesen Lauf ist aktuell pausiert.', 409);
@@ -209,6 +207,18 @@ export default async function handler(req, res) {
 
     if (!authenticated(req)) fail('Bitte anmelden.', 401);
 
+    if(action==='link-card'){
+      const m=getSqlite().prepare("SELECT id,alias FROM cards.member WHERE id=? AND program='kassel-united'").get(b.member);
+      if(!m)fail('Laufkonto nicht gefunden.',404);
+      await mutateRegistrationState(s=>{
+        const row=s.registrations.find(r=>r.id===b.id && r.kind==='run');
+        if(!row||row.cardId)fail('Anmeldung fehlt oder hat bereits eine Karte.',409);
+        if(s.registrations.some(r=>r.event===row.event && r.cardId===m.id))fail('Karte bereits für diesen Lauf vergeben.',409);
+        row.cardId=m.id;
+        row.cardAlias=m.alias;
+      });
+      return send(200,{ok:true});
+    }
     if (action === 'checkin') return send(200,checkIn(getSqlite(),b));
 
     if (action === 'attendance') {

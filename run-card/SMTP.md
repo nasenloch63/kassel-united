@@ -3,8 +3,8 @@
 In der Anwendung kassel-united unter Environment eintragen und neu deployen.
 Die Zugangsdaten ausschließlich serverseitig hinterlegen.
 
-- SMTP_HOST – SMTP-Hostname des Mailanbieters
-- SMTP_PORT – 587 mit STARTTLS (Standard) oder 465 mit direktem TLS
+- SMTP_HOST – Standard smtp.strato.de
+- SMTP_PORT – 465 mit direktem TLS (Standard) oder 587 mit STARTTLS
 - SMTP_USER – standardmäßig info@naser-solutions.de
 - SMTP_PASS – SMTP-Passwort oder App-Passwort
 

@@ -6,7 +6,7 @@ function profiles(db,origin,now){
  db.exec(`CREATE TABLE IF NOT EXISTS profile(member TEXT PRIMARY KEY REFERENCES member,created TEXT,email TEXT,info TEXT DEFAULT '{}',photo TEXT DEFAULT '');
  CREATE TABLE IF NOT EXISTS recovery(member TEXT REFERENCES member,kind TEXT,email TEXT,digest TEXT UNIQUE,expires INTEGER,PRIMARY KEY(member,kind));
  CREATE TABLE IF NOT EXISTS mail_limit(address TEXT PRIMARY KEY,until INTEGER);`)
- const {SMTP_HOST,SMTP_USER,SMTP_PASS,SMTP_PORT='587'}=process.env
+ const {SMTP_HOST='smtp.strato.de',SMTP_USER,SMTP_PASS,SMTP_PORT='465'}=process.env
  const transport=SMTP_HOST&&SMTP_PASS&&mail.createTransport({host:SMTP_HOST,port:Number(SMTP_PORT),secure:SMTP_PORT==='465',requireTLS:true,auth:{user:SMTP_USER||sender,pass:SMTP_PASS}})
  const digest=s=>crypto.createHash('sha256').update(s).digest('hex')
  const email=s=>String(s||'').trim().toLowerCase()

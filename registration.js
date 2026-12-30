@@ -77,22 +77,27 @@
   }
 
   document.querySelectorAll('[data-registration]').forEach(form => {
-    if (form.dataset.registration==='run') {
-      fetch('/stempelkarte/api/card').then(r=>r.ok?r.json():null).then(card=>{
-        if (!card?.alias) return;
-        const login=document.querySelector('.ku-login');
-        if(login) login.textContent='Meine Karte';
-        const entry=document.getElementById('card-entry');
-        if(entry) entry.hidden=true;
-        const label=document.createElement('label');
-        label.className='check-label';
-        const box=document.createElement('input');
-        box.type='checkbox'; box.name='linkCard'; box.value=card.alias;
-        const text=document.createElement('span');
-        text.textContent='Meine Stempelkarte @'+card.alias+' für den QR-Check-in bei diesem Lauf verknüpfen';
-        label.append(box,text);
-        form.elements.privacy.closest('label').before(label);
-      }).catch(()=>{});
+    if(form.dataset.registration==='run' && location.hostname==='www.kassel-united.de'){
+      location.replace('https://kassel-united.de/'+location.search+location.hash);
+      return;
+    }
+    let cardAlias,account;
+    function connected(alias){
+      cardAlias=alias;
+      account.disabled=true;account.hidden=true;
+      account.querySelector('input[type=password]').value='';
+      const entry=document.getElementById('card-entry');
+      entry.textContent='Deine Karte @'+alias+' wird automatisch verknüpft. ';
+      const a=document.createElement('a');a.href='/stempelkarte/';a.textContent='QR-Code öffnen ↗';entry.append(a);
+      const login=document.querySelector('.ku-login');if(login)login.textContent='Meine Karte';
+    }
+    if(form.dataset.registration==='run'){
+      account=document.createElement('fieldset');
+      account.id='ku-account';
+      account.innerHTML='<legend>Meine Stempelkarte</legend><label>Laufkonto<select><option value="register">Neue Karte erstellen</option><option value="login">Ich habe eine Karte</option></select></label><label>Laufname<input required autocomplete="username" autocapitalize="none" pattern="[a-zA-Z0-9_\\\\-]{2,24}" maxlength="24" placeholder="z. B. leonie_runs"></label><label>Passwort<input type="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="Mindestens 10 Zeichen"></label><a href="/stempelkarte/?login">Passwort vergessen?</a>';
+      account.querySelector('select').onchange=e=>account.querySelector('[type=password]').autocomplete=e.target.value==='login'?'current-password':'new-password';
+      form.elements.privacy.closest('label').before(account);
+      fetch('/stempelkarte/api/card',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c?.alias)connected(c.alias)}).catch(()=>{});
     }
     const contact = form.querySelector('#contact-hint');
     const contacts = contact ? [form.elements.email, form.elements.instagram] : [];
@@ -132,6 +137,16 @@
       form.setAttribute('aria-busy', 'true');
       status.textContent = 'Anmeldung wird gespeichert …';
       try {
+        if(body.kind==='run'){
+          if(!cardAlias){
+            const [alias,password]=account.querySelectorAll('input');
+            const mode=account.querySelector('select').value;
+            const auth=await fetch('/stempelkarte/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({alias:alias.value,password:password.value})});
+            if(!auth.ok)throw Error((await auth.json()).error);
+            connected(alias.value.trim().toLowerCase());
+          }
+          body.linkCard=cardAlias;
+        }
         const response = await fetch(body.linkCard?'/stempelkarte/api/run-register?action=register':'/api/registration?action=register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -146,6 +161,9 @@
           body.kind === 'run'
             ? `Du bist angemeldet! Wir sehen uns am Sonntag${runDateStr ? ` (${runDateStr})` : ''} um 14:30 Uhr am Schloss Orangerie.`
             : 'Anmeldung gespeichert! Wir melden uns zur Abstimmung bei dir.';
+        if(body.kind==='run'){
+          const a=document.createElement('a');a.href='/stempelkarte/';a.textContent=' Meine QR-Stempelkarte öffnen ↗';a.style.textDecoration='underline';status.append(a);
+        }
       } catch (e) {
         status.textContent = e instanceof TypeError
           ? 'Verbindung unterbrochen. Prüfe dein Internet und versuche es erneut.'
