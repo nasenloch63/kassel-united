@@ -40,4 +40,10 @@ function issue(provider,{id,alias,count,origin,code}){
     typ:'savetowallet',iat:Math.floor(Date.now()/1000),origins:[new URL(origin).hostname],payload:{genericClasses:[{id:classId}],genericObjects:[object]}})
   return 'https://pay.google.com/gp/v/save/'+token+'.'+sign('RSA-SHA256',Buffer.from(token),credentials.private_key).toString('base64url')
 }
-module.exports={available,issue}
+// Demo accounts can test the authenticated save URL before Google grants publishing access.
+function visible(){
+  const flags=available()
+  if(flags.google && env.KU_GOOGLE_PUBLIC!=='true') flags.google=false
+  return flags
+}
+module.exports={available,visible,issue}

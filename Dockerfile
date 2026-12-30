@@ -7,6 +7,7 @@ COPY run-card/*.cjs ./run-card/
 COPY run-card/web ./run-card/web
 COPY api ./api
 ENV NODE_ENV=production
+ENV KU_GOOGLE_CREDENTIALS=/data/ku-wallet/signer.json KU_GOOGLE_CLASS_ID=3388000000023281903.kassel_united
 ENV KU_ORIGIN=https://kassel-united.de KU_DATA=/data PORT=3422
 COPY nginx.conf /etc/nginx/http.d/default.conf
 WORKDIR /usr/share/nginx/html

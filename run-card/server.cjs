@@ -180,7 +180,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
          } catch {return fail('Wallet konnte nicht erstellt werden.',503)}
        }
        const runs=query('SELECT day FROM run WHERE program=? AND day<=? ORDER BY day DESC').all(program,day).map(r=>r.day)
-       return json({alias,days,runs,wallet:wallet.available(),day,...ticket,expires:t+86400000,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
+       return json({alias,days,runs,wallet:wallet.visible(),day,...ticket,expires:t+86400000,qr:await qr.toDataURL('KU:'+ticket.code,{width:384,margin:4,errorCorrectionLevel:'M'})})
      }
      if (!post && name==='api/admin/today') {
        const rows=query('SELECT alias,created FROM stamp s JOIN member m ON s.member=m.id JOIN run r ON s.run=r.id WHERE r.program=? AND day=? ORDER BY s.rowid DESC').all(program,day)

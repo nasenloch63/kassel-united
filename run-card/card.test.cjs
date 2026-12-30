@@ -94,6 +94,13 @@ test('Google Wallet uses the web scanner format and one object per member',t=>{
   const old={...process.env}
   t.after(()=>{process.env=old})
   process.env.KU_GOOGLE_CLASS_ID='123.test'
+  t.mock.method(fs,'existsSync',()=>true)
+  process.env.KU_GOOGLE_CREDENTIALS=__filename
+  delete process.env.KU_GOOGLE_PUBLIC
+  assert.equal(wallet.available().google,true)
+  assert.equal(wallet.visible().google,false)
+  process.env.KU_GOOGLE_PUBLIC='true'
+  assert.equal(wallet.visible().google,true)
   const pass=count=>{
     const url=wallet.issue('google',{id:'demo',alias:'test',code:'AB12345678',origin:'https://kassel-united.de',count})
     return JSON.parse(Buffer.from(url.split('/').pop().split('.')[1],'base64url')).payload.genericObjects[0]
