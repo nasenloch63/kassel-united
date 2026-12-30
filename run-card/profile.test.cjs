@@ -24,7 +24,15 @@ test('Profile, email confirmation, reset lifetime and session invalidation',asyn
   const initial=(await call('card')).code
   await call('profile',{group:'Schnelle Gruppe',city:'Kassel',instagram:'https://instagram.com/example'})
   assert.equal((await call('me')).info.city,'Kassel')
+  const before=(await call('me')).info
+  await call('profile',{linktree:'example.org',photo:'data:image/jpeg;base64,/9j/AAAA'})
+  const saved=await call('me')
+  assert.deepEqual(saved.info,{...before,linktree:'https://example.org/'})
   await call('profile',{instagram:'https://example.org/a'},400)
+  await call('profile',{city:''})
+  const updated=await call('me')
+  assert.deepEqual(updated.info,{...saved.info,city:''})
+  assert.equal(updated.photo,saved.photo)
   await call('verify',{email,password:login.password})
   const token=()=>out.at(-1).text.match(/=([a-f0-9]{64})/)[1]
   assert.equal((await call('me')).email,null)

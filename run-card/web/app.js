@@ -43,7 +43,7 @@ if (admin) {
 $('switch').onclick=()=>{register=!register;statusText('');showAuth()}
 function signout() {
   $('profile').reset(); $('verify').reset(); $('avatar').hidden=true; $('avatar').removeAttribute('src')
-  $('myName').textContent=''; $('emailState').textContent=''; profileLoaded=false; photo=undefined
+  $('myName').textContent=''; $('emailState').textContent=''; profileLoaded=false; photo=undefined; baseline=null; processing=false; profileNote().textContent=''; $('profile').inert=false
   $('profileBox').open=false; $('emailBox').open=false
   const initial = generation===0 && $('account').hidden && $('admin').hidden
   generation++
@@ -211,7 +211,9 @@ addEventListener('beforeinstallprompt',event=>{
   $('install').onclick=async()=>{await event.prompt();$('install').hidden=true}
 })
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/stempelkarte/sw.js').catch(()=>{})
-let profileLoaded=false,photo
+let profileLoaded=false,photo,baseline=null,processing=false
+const profileNote=()=>$('profile').querySelector('[role=status]')
+$('profile').addEventListener('input',()=>{profileNote().textContent=''})
 function preview(src){
   $('avatar').hidden=!src
   if(src)$('avatar').src=src
@@ -220,20 +222,33 @@ function preview(src){
 async function loadProfile(){
   const version=generation
   profileLoaded=true
+  $('profile').inert=true
   try{
     const p=await request('me')
     if(version!==generation)return
-    for(const [k,v] of Object.entries(p.info))$('profile').elements[k].value=v
+    for(const k of Object.keys(Object.fromEntries(new FormData($('profile'))))) $('profile').elements[k].value=p.info[k]??''
+    baseline=Object.fromEntries(new FormData($('profile')))
+    profileNote().textContent=''
+    $('picture').value=''
     $('myName').textContent=[p.info.display,p.info.group].filter(Boolean).join(' · ')
     preview(p.photo)
     $('emailState').textContent=(p.email?'Bestätigt · '+p.email:'Noch keine bestätigte Adresse.')+(p.smtp?'':' Mailversand noch nicht eingerichtet.')
     $('verify').hidden=!p.smtp
     if(!p.email && p.smtp)$('emailBox').open=true
-  }catch{profileLoaded=false}
+    return true
+  }catch{
+    if(version===generation){
+      profileLoaded=false
+      baseline=null
+      profileNote().textContent='Profil konnte nicht geladen werden. Wir versuchen es erneut.'
+    }
+    return false
+  }finally{if(version===generation)$('profile').inert=!baseline}
 }
-$('removePhoto').onclick=()=>{photo='';$('picture').value='';preview('')}
+$('removePhoto').onclick=()=>{profileNote().textContent='';processing=false;photo='';$('picture').value='';preview('')}
 $('picture').onchange=async()=>{
   const file=$('picture').files[0]
+  processing=!!file
   if(!file)return
   const version=generation
   try{
@@ -244,7 +259,8 @@ $('picture').onchange=async()=>{
     c.width=c.height=256
     c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,256,256)
     img.close();photo=c.toDataURL('image/jpeg',.8);preview(photo)
-  }catch{statusText('Bitte ein JPG, PNG oder WebP bis 12 MB wählen.')}
+  }catch{if(version===generation)profileNote().textContent='Bitte ein JPG, PNG oder WebP bis 12 MB wählen.'}
+  finally{if(version===generation&&file===$('picture').files[0])processing=false}
 }
 const [kind,token]=location.hash.slice(1).split('=')
 for(const key of ['verify','forgot','finish','profile']){
@@ -252,7 +268,13 @@ for(const key of ['verify','forgot','finish','profile']){
   note.setAttribute('role','status');form.append(note)
   form.onsubmit=async e=>{
     e.preventDefault()
+    const version=generation
     const body=Object.fromEntries(new FormData(form))
+    if(key==='profile'){
+      if(!baseline||processing){note.textContent='Bitte warte, bis Profil und Foto geladen sind.';return}
+      for(const field of Object.keys(body))if(body[field]===baseline[field])delete body[field]
+      form.inert=true
+    }
     const button=form.querySelector('button:not([type=button])')
     button.disabled=true;note.textContent=''
     try{
@@ -264,10 +286,10 @@ for(const key of ['verify','forgot','finish','profile']){
         statusText(kind==='reset'?'Passwort geändert. Bitte neu anmelden.':'E-Mail bestätigt. Bitte anmelden.')
         return
       }
-      if(key==='profile'){photo=undefined;await loadProfile();note.textContent='Profil gespeichert.'}
+      if(key==='profile'){if(version!==generation)return;photo=undefined;if(await loadProfile())note.textContent='Profil gespeichert.'}
       else {form.reset();note.textContent=key==='forgot'?'Wenn Laufname und bestätigte E-Mail zusammenpassen, erhältst du einen Link.':'Prüfe dein Postfach und bestätige deine Adresse.'}
-    }catch(error){note.textContent=error.message}
-    finally{button.disabled=false}
+    }catch(error){if(version===generation)note.textContent=error.message}
+    finally{button.disabled=false;if(key==='profile'&&version===generation)form.inert=!baseline}
   }
 }
 if(['reset','confirm'].includes(kind)&&/^[a-f0-9]{64}$/.test(token)){

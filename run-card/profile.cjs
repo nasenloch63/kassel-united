@@ -65,8 +65,9 @@ function profiles(db,origin,now){
      const p=q('SELECT created,email,info,photo FROM profile WHERE member=?').get(id)
      return json({...p,info:JSON.parse(p?.info||'{}'),smtp:!!transport})
    }
+   const previous=JSON.parse(q('SELECT info FROM profile WHERE member=?').get(id)?.info||'{}')
    const info={}
-   for(const k of ['display','city','group','strava','instagram','linktree'])info[k]=String(data[k]||'').trim()
+   for(const k of ['display','city','group','strava','instagram','linktree'])info[k]=String((Object.hasOwn(data,k)?data[k]:previous[k])??'').trim()
    if(info.display.length>64||info.city.length>64||!['','Schnelle Gruppe','Spaziergruppe'].includes(info.group))return fail('Profildaten prüfen.')
    for(const [k,host] of Object.entries({strava:'strava.com',instagram:'instagram.com'})){
      if(!info[k])continue
