@@ -42,6 +42,9 @@ if (admin) {
 }
 $('switch').onclick=()=>{register=!register;statusText('');showAuth()}
 function signout() {
+  $('profile').reset(); $('verify').reset(); $('avatar').hidden=true; $('avatar').removeAttribute('src')
+  $('myName').textContent=''; $('emailState').textContent=''; profileLoaded=false; photo=undefined
+  $('profileBox').open=false; $('emailBox').open=false
   const initial = generation===0 && $('account').hidden && $('admin').hidden
   generation++
   clearInterval(timer); timer=null; clearTimeout(expiry); stopScan()
@@ -76,6 +79,7 @@ function clearTicket() {
 }
 function renderCard(card) {
   screen('account')
+  if(!profileLoaded)loadProfile()
   const count=card.days.length, start=count?Math.floor((count-1)/10)*10:0
   $('alias').textContent='@'+card.alias
   $('count').textContent=count
@@ -116,6 +120,7 @@ function renderTeam(data) {
   $('recent').replaceChildren(...data.rows.map(r=>item('@'+r.alias,clock.format(new Date(r.created.replace(' ','T')+'Z')))))
 }
 async function refresh() {
+  if(!$('finish').hidden)return
   const version=generation
   try {
     const data=await request(admin?'today':'card')
@@ -212,4 +217,69 @@ addEventListener('beforeinstallprompt',event=>{
   $('install').onclick=async()=>{await event.prompt();$('install').hidden=true}
 })
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/stempelkarte/sw.js').catch(()=>{})
-refresh()
+let profileLoaded=false,photo
+function preview(src){
+  $('avatar').hidden=!src
+  if(src)$('avatar').src=src
+  else $('avatar').removeAttribute('src')
+}
+async function loadProfile(){
+  const version=generation
+  profileLoaded=true
+  try{
+    const p=await request('me')
+    if(version!==generation)return
+    for(const [k,v] of Object.entries(p.info))$('profile').elements[k].value=v
+    $('myName').textContent=[p.info.display,p.info.group].filter(Boolean).join(' · ')
+    preview(p.photo)
+    $('emailState').textContent=(p.email?'Bestätigt · '+p.email:'Noch keine bestätigte Adresse.')+(p.smtp?'':' Mailversand noch nicht eingerichtet.')
+    $('verify').hidden=!p.smtp
+    if(!p.email && p.smtp)$('emailBox').open=true
+  }catch{profileLoaded=false}
+}
+$('removePhoto').onclick=()=>{photo='';$('picture').value='';preview('')}
+$('picture').onchange=async()=>{
+  const file=$('picture').files[0]
+  if(!file)return
+  const version=generation
+  try{
+    if(file.size>12000000)throw Error()
+    const img=await createImageBitmap(file)
+    if(version!==generation||file!==$('picture').files[0]){img.close();return}
+    const c=document.createElement('canvas'),n=Math.min(img.width,img.height)
+    c.width=c.height=256
+    c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,256,256)
+    img.close();photo=c.toDataURL('image/jpeg',.8);preview(photo)
+  }catch{statusText('Bitte ein JPG, PNG oder WebP bis 12 MB wählen.')}
+}
+const [kind,token]=location.hash.slice(1).split('=')
+for(const key of ['verify','forgot','finish','profile']){
+  const form=$(key),note=document.createElement('p')
+  note.setAttribute('role','status');form.append(note)
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    const body=Object.fromEntries(new FormData(form))
+    const button=form.querySelector('button:not([type=button])')
+    button.disabled=true;note.textContent=''
+    try{
+      if(key==='profile')body.photo=photo
+      if(key==='finish')body.token=token
+      await request(key==='finish'?kind:key,body)
+      if(key==='finish'){
+        $('finish').hidden=true;register=false;showAuth()
+        statusText(kind==='reset'?'Passwort geändert. Bitte neu anmelden.':'E-Mail bestätigt. Bitte anmelden.')
+        return
+      }
+      if(key==='profile'){photo=undefined;await loadProfile();note.textContent='Profil gespeichert.'}
+      else {form.reset();note.textContent=key==='forgot'?'Wenn Laufname und bestätigte E-Mail zusammenpassen, erhältst du einen Link.':'Prüfe dein Postfach und bestätige deine Adresse.'}
+    }catch(error){note.textContent=error.message}
+    finally{button.disabled=false}
+  }
+}
+if(['reset','confirm'].includes(kind)&&/^[a-f0-9]{64}$/.test(token)){
+  history.replaceState(null,'',location.pathname)
+  screen('access');$('access').hidden=true;$('finish').hidden=false
+  $('finishTitle').textContent=kind==='reset'?'Passwort zurücksetzen':'E-Mail bestätigen'
+  $('finishLabel').textContent=kind==='reset'?'Neues Passwort · mindestens 10 Zeichen':'Aktuelles Passwort'
+  $('finish').elements.password.autocomplete=kind==='reset'?'new-password':'current-password'
+}else refresh()

@@ -17,6 +17,7 @@
 <header><a class="brand" href="/"><img src="logo.webp" width="56" height="56" alt="">Kassel United</a><button type="button" class="link" hidden id="logout">Abmelden</button></header>
 <main>
   <div id="status" role="status" aria-live="polite"></div>
+  <form id="finish" hidden><h2 id="finishTitle"></h2><label><span id="finishLabel"></span><input type="password" name="password" minlength="10" maxlength="128" required></label><button>Bestätigen</button><a href="?login">Zur Anmeldung</a></form>
   <section id="access" hidden>
     <div class="copy">
       <h1 id="authTitle">Deine Laufkarte</h1>
@@ -27,6 +28,8 @@
         <button id="submit">Karte erstellen</button>
       </form>
       <button id="switch" class="link">Ich habe eine Karte · Anmelden</button>
+      <details id="forgotBox"><summary>Passwort vergessen?</summary>
+      <form id="forgot"><label>Laufname<input name="alias" required autocomplete="username"></label><label>Bestätigte E-Mail<input type="email" name="email" required autocomplete="email"></label><button>Link anfordern</button></form></details>
     </div>
     <div class="portrait"><img src="team.webp" alt="Zwei Mitglieder der Laufgruppe vor der Orangerie"><div>Sonntags<br>in Kassel.</div></div>
   </section>
@@ -42,6 +45,21 @@
       <div class="row"><span id="state"></span><button class="link" id="refresh">Aktualisieren</button></div>
     </aside>
     <div class="copy">
+      <div class="identity"><img id="avatar" width="64" height="64" hidden alt="Mein Profilbild"><strong id="myName"></strong></div>
+      <details id="profileBox"><summary>Mein Laufprofil</summary>
+      <p>Nur du und das Admin-Team sehen diese Angaben.</p>
+      <form id="profile">
+      <label>Profilbild<input id="picture" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <button type="button" class="link" id="removePhoto">Foto entfernen</button>
+      <label>Name<input name="display" maxlength="64" autocomplete="name"></label>
+      <label>Wohnort<input name="city" maxlength="64" autocomplete="address-level2"></label>
+      <label>Laufgruppe<select name="group"><option value="">Noch offen</option><option>Schnelle Gruppe</option><option>Spaziergruppe</option></select></label>
+      <label>Strava<input type="url" name="strava" placeholder="https://www.strava.com/athletes/…"></label>
+      <label>Instagram<input type="url" name="instagram" placeholder="https://www.instagram.com/…"></label>
+      <label>Linktree<input type="url" name="linktree" placeholder="https://linktr.ee/…"></label>
+      <button>Profil speichern</button></form></details>
+      <details id="emailBox"><summary>E-Mail für Passwort-Reset</summary><p id="emailState"></p>
+      <form id="verify"><label>E-Mail<input type="email" name="email" required autocomplete="email"></label><label>Aktuelles Passwort<input name="password" type="password" required autocomplete="current-password"></label><button>Bestätigungslink anfordern</button></form></details>
       <h2>Meine Stempel</h2>
       <p id="help">Zeig dem Team nach dem Lauf deinen Code. Pro Lauftag bekommst du einen Stempel.</p>
       <div id="wallet" hidden><a hidden id="apple" href="api/apple">Zu Apple Wallet hinzufügen</a><a hidden id="google" href="api/google">Zu Google Wallet hinzufügen</a><p>Die Wallet zeigt den Stand beim Speichern. Öffne für den aktuellen QR-Code die Webkarte.</p></div><details id="history" open><summary>Meine Läufe</summary><p>Hier siehst du die erfassten Lauftage. „Kein Check-in“ heißt, dass für deine Karte kein Stempel vorliegt.</p><ul id="days"></ul></details>
@@ -73,3 +91,4 @@
 </main>
 <footer><a href="/">← Kassel United</a><a href="admin/" id="other">Team-Login</a></footer>
 </body></html>
+

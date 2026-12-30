@@ -28,6 +28,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
    'CREATE TABLE IF NOT EXISTS credential(member TEXT PRIMARY KEY REFERENCES member, salt TEXT NOT NULL, secret BLOB NOT NULL);' +
    'CREATE TABLE IF NOT EXISTS session(token TEXT PRIMARY KEY, member TEXT NOT NULL, expires INTEGER NOT NULL);' +
    'CREATE TABLE IF NOT EXISTS ticket(member TEXT PRIMARY KEY REFERENCES member, code TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL);')
+ const profile=require('./profile.cjs')(db,origin,now)
  const attempts = new Map()
  const server = http.createServer(async(req,res) => {
    const send = (status,type,body) => {
@@ -80,7 +81,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
        if (req.headers.origin!==origin || req.headers['content-type']!=='application/json') return fail('Anfrage abgelehnt',403)
        let raw=''
        req.setEncoding('utf8')
-       for await(const part of req){ raw+=part; if(raw.length>2048) return fail('Anfrage zu groß',413) }
+       for await(const part of req){ raw+=part; if(raw.length>(name==='api/profile'?155000:2048)) return fail('Anfrage zu groß',413) }
        try { data=JSON.parse(raw) } catch {return fail('Ungültige Eingabe')}
        if (!data || typeof data!=='object') return fail('Ungültige Eingabe')
      }
@@ -97,12 +98,15 @@ function app({file, admin, origin, website, api, now = Date.now}) {
        cookie(value,seconds)
        return json({ok:true})
      }
-     const login = ['api/login','api/register','api/admin/login'].includes(name)
+     const login = ['api/forgot','api/confirm','api/reset','api/verify','api/login','api/register','api/admin/login'].includes(name)
      if (post && login) {
+       if(attempts.size>500) for(const [k,v] of attempts) if(v.end<=t)attempts.delete(k)
        const ip = req.headers['x-real-ip'] || req.socket.remoteAddress
        const count = attempts.get(ip)
        if (count?.end>t && count.n>=15) return fail('Zu viele Versuche. Bitte später erneut versuchen.',429)
        attempts.set(ip, count?.end>t ? {n:count.n+1,end:count.end} : {n:1,end:t+60000})
+       if(['api/forgot','api/confirm','api/reset'].includes(name))return await profile({name,data,json,fail,derive,uid})
+       if(name!=='api/verify'){
        const pass = typeof data.password==='string' ? data.password : ''
        const denied = ()=>fail('Zugangsdaten stimmen nicht.',401)
        if (staff) {
@@ -116,7 +120,7 @@ function app({file, admin, origin, website, api, now = Date.now}) {
        const salt = member?.salt || uid()
        const secret = await derive(pass,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024})
        if(name==='api/login') {
-         if(!member || !timingSafeEqual(secret,member.secret)) return denied()
+         if(!member || !timingSafeEqual(secret,member.secret) || !query('SELECT 1 FROM credential WHERE member=? AND salt=?').get(member.id,salt)) return denied()
          return authorize(member.id)
        }
        const id=randomUUID()
@@ -127,12 +131,15 @@ function app({file, admin, origin, website, api, now = Date.now}) {
            return fail('Dieser Laufname ist vergeben. Bitte anmelden oder einen anderen wählen.',409)
          }
          query('INSERT INTO credential VALUES(?,?,?)').run(id,salt,secret)
+         query('INSERT INTO profile(member,created) VALUES(?,?)').run(id,new Date(t).toISOString())
          db.exec('COMMIT')
        } catch(e) { db.exec('ROLLBACK'); throw e }
        return authorize(id)
+       }
      }
      const id = query('SELECT member FROM session WHERE token=? AND expires>?').get(hash(token),t)?.member
      if (!id || staff !== (id==='admin')) return fail('Bitte neu anmelden.',401)
+     if(!staff && (post?['api/verify','api/profile'].includes(name):name==='api/me'))return await profile({name,data,id,json,fail,derive,uid})
      if (post && name===(staff?'api/admin/logout':'api/logout')) {
        query('DELETE FROM session WHERE token=?').run(hash(token)); cookie('',0); return json({ok:true})
      }
@@ -198,3 +205,4 @@ if (require.main===module) {
  app({file:path.join(folder,'run-card.sqlite'),admin,origin,website}).listen(port,'127.0.0.1',
    ()=>console.log('Kassel United '+origin+base))
 }
+

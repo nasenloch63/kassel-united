@@ -105,6 +105,11 @@ export default async function handler(req, res) {
     const action = url.searchParams.get('action') || 'register';
     const activeRun = getUpcomingSundayBerlin();
 
+    if(req.method==='GET' && action==='photo'){
+      if(!authenticated(req)) fail('Bitte anmelden.',401);
+      const row=getSqlite().prepare('SELECT photo FROM cards.profile WHERE member=?').get(url.searchParams.get('id'));
+      return send(200,{photo:row?.photo||''});
+    }
     if (req.method === 'GET' && action === 'admin') {
       if (!authenticated(req)) fail('Bitte anmelden.', 401);
       const state = JSON.parse(await readRegistrationStateRaw());
@@ -122,6 +127,10 @@ export default async function handler(req, res) {
       const selectedRun = reqRun && isIsoDate(reqRun) ? reqRun : activeRun;
       return send(200, {
         registrations: state.registrations,
+        members: getSqlite().prepare(`SELECT m.id,m.alias,p.created,p.email,p.info,length(p.photo)>0 AS hasPhoto,
+          (SELECT group_concat(r.day, ', ' ORDER BY r.day DESC) FROM cards.stamp s JOIN cards.run r ON s.run=r.id WHERE s.member=m.id) AS days
+          FROM cards.member m LEFT JOIN cards.profile p ON p.member=m.id
+          WHERE m.program='kassel-united' ORDER BY p.created DESC,m.alias`).all().map(row=>({...row,info:JSON.parse(row.info||'{}')})),
         draw: state.draws[selectedRun] || null,
         draws: state.draws || {},
         run: selectedRun,
@@ -227,3 +236,4 @@ export default async function handler(req, res) {
     });
   }
 }
+

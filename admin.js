@@ -43,6 +43,7 @@
     el('login-panel').hidden = false;
     el('logout').hidden = true;
     regData = null;
+    el('members').replaceChildren();el('archive').replaceChildren();el('directory-search').value='';
     cmsData = null;
   }
 
@@ -78,6 +79,57 @@
     }
   }
 
+  function directory(){
+    if(!regData)return;
+    const search=el('directory-search').value.trim().toLowerCase();
+    const date=v=>v?new Date(v).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'}):'Unbekannt';
+    const members=new Map((regData.members||[]).map(m=>[m.id,m]));
+    const targets=['members','archive'];
+    targets.forEach(k=>el(k).replaceChildren());
+    function row(target,values){
+      if(!values.join(' ').toLowerCase().includes(search))return;
+      const tr=el(target).insertRow();
+      for(const value of values){const td=tr.insertCell();td.textContent=value||'–';td.style.whiteSpace='pre-line'}
+      return tr;
+    }
+    for(const m of members.values()){
+      const p=m.info;
+      const social=['strava','instagram','linktree'].filter(k=>p[k]);
+      const n=m.days?m.days.split(', ').length:0;
+      const tr=row('members',[[p.display,'@'+m.alias].filter(Boolean).join(' · '),date(m.created),m.email,
+        [p.city,p.group].filter(Boolean).join(' · '),n+' Stempel · '+n%10+'/10'+(m.days?' · '+m.days:''),social.map(k=>p[k]).join(' ')]);
+      if(!tr)continue;
+      if(n){
+        const d=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent=n+' Stempel · '+('●'.repeat((n-1)%10+1))+('○'.repeat(9-(n-1)%10));
+        d.append(summary,m.days);tr.cells[4].replaceChildren(d);
+      }
+      if(social.length){
+        tr.cells[5].replaceChildren();
+        for(const k of social){
+          const a=document.createElement('a');a.textContent=k+' ↗';a.href=p[k];a.target='_blank';a.rel='noopener noreferrer';
+          tr.cells[5].append(a,' ');
+        }
+      }
+      if(m.hasPhoto){
+        const btn=document.createElement('button');btn.textContent='Foto';btn.type='button';
+        btn.onclick=()=>runAction(btn,async()=>{
+          const data=await api('registration','photo',undefined,'&id='+encodeURIComponent(m.id));
+          const img=new Image(72,72);img.alt=m.alias;img.src=data.photo;btn.replaceWith(img);
+        });
+        tr.cells[0].append(' ',btn);
+      }
+    }
+    for(const r of regData.registrations.slice().reverse()){
+      const m=members.get(r.cardId);
+      row('archive',[r.kind==='run'?r.event:'Fight Night',r.name||[r.firstName,r.lastName].filter(Boolean).join(' '),
+        [r.email,r.phone,r.instagram].filter(Boolean).join(' · '),date(r.createdAt),r.attended?'Dabei':'–',m?'@'+m.alias+' · '+(m.days||'Noch keine Stempel'):'Nicht verknüpft']);
+    }
+    el('member-count').textContent='Laufkonten · '+el('members').rows.length+' / '+members.size;
+    el('archive-count').textContent='Alle Anmeldungen · '+el('archive').rows.length+' / '+regData.registrations.length;
+  }
+  el('directory-search').oninput=directory;
+
   async function refreshAll() {
     const runQuery = selectedRun ? `&run=${encodeURIComponent(selectedRun)}` : '';
     const [reg, cms] = await Promise.all([
@@ -85,6 +137,7 @@
       api('cms', 'state')
     ]);
     regData = reg;
+    directory();
     cmsData = cms;
     if (!selectedRun && new Date(reg.today).getUTCDay()===0 && reg.run!==reg.today) {
       selectedRun=reg.today;
@@ -1169,3 +1222,4 @@ $('scan').onclick=async()=>{
     if (!String(e.message || '').includes('Bitte anmelden')) setStatus(e.message);
   });
 })();
+
