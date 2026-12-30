@@ -11,7 +11,7 @@ Die Webkarte funktioniert unabhängig von den Wallets. Für die Wallets die folg
 
 ## Google Wallet
 
-Der Container verwendet den Schlüssel im persistenten Volume. Im Demomodus ist /stempelkarte/api/google nur mit angemeldeter Karte aufrufbar. Google beschränkt das Speichern auf Testkonten. Erst nach Freigabe KU_GOOGLE_PUBLIC=true in Dokploy setzen und neu deployen, um die Schaltfläche einzublenden.
+Der Container verwendet den Schlüssel im persistenten Volume. Im Demomodus ist /stempelkarte/api/google nur mit angemeldeter Karte aufrufbar. Google beschränkt das Speichern auf Testkonten. Die Schaltfläche ist im Produktionsimage aktiv. Mit KU_GOOGLE_PUBLIC=false in Dokploy und einem neuen Deployment lässt sie sich ausblenden.
 
 - KU_GOOGLE_CLASS_ID als vollständige ID einer GenericClass im Format issuerId.className. Die Klasse wird beim Speichern im signierten Link mitgeliefert.
 - KU_GOOGLE_CREDENTIALS als Dateipfad zur JSON-Schlüsseldatei eines für diesen Aussteller freigeschalteten Dienstkontos. Google Wallet API aktivieren und vor öffentlicher Ausgabe Veröffentlichung freigeben lassen.
