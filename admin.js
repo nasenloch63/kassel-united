@@ -107,7 +107,7 @@
       if(social.length){
         tr.cells[5].replaceChildren();
         for(const k of social){
-          const a=document.createElement('a');a.textContent=k+' ↗';a.href=p[k];a.target='_blank';a.rel='noopener noreferrer';
+          const a=document.createElement('a');a.textContent=(k==='linktree'?'Linktree':k)+' ↗';a.title=p[k];a.href=p[k];a.target='_blank';a.rel='noopener noreferrer';
           tr.cells[5].append(a,' ');
         }
       }

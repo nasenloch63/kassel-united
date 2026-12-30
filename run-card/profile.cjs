@@ -68,13 +68,22 @@ function profiles(db,origin,now){
    const info={}
    for(const k of ['display','city','group','strava','instagram','linktree'])info[k]=String(data[k]||'').trim()
    if(info.display.length>64||info.city.length>64||!['','Schnelle Gruppe','Spaziergruppe'].includes(info.group))return fail('Profildaten prüfen.')
-   for(const [k,host] of Object.entries({strava:'strava.com',instagram:'instagram.com',linktree:'linktr.ee'})){
+   for(const [k,host] of Object.entries({strava:'strava.com',instagram:'instagram.com'})){
      if(!info[k])continue
      try{
        const u=new URL(info[k])
        if(info[k].length>300||u.protocol!=='https:'||u.hostname.replace(/^www\./,'')!==host||u.username||u.password||u.port||!/^\/[\w.-]+(?:\/[\w.-]+)*\/?$/.test(u.pathname))throw Error()
        info[k]=u.origin+u.pathname
      }catch{return fail('Bitte einen gültigen Profil-Link von '+host+' eingeben.')}
+   }
+   if(info.linktree){
+     try{
+       const raw=info.linktree
+       if(raw.length>1024||/[\u0000-\u001f\\]/.test(raw)||raw.startsWith('/'))throw Error()
+       const u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw)?raw:'https://'+raw)
+       if(!['http:','https:'].includes(u.protocol)||!u.hostname.includes('.')||u.username||u.password||u.href.length>1024)throw Error()
+       info.linktree=u.href
+     }catch{return fail('Bitte eine gültige Webadresse eingeben.')}
    }
    const photo=data.photo
    if(photo!==undefined&&photo!==''&&(typeof photo!=='string'||photo.length>150000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(photo)))return fail('Bitte ein kleineres Foto wählen.')
