@@ -54,7 +54,7 @@ function profiles(db,origin,now){
        if(!get()){db.exec('ROLLBACK');return fail('Link abgelaufen.')}
        if(name==='api/reset'){
          q('UPDATE credential SET salt=?,secret=? WHERE member=?').run(salt,secret,r.member)
-         for(const table of ['session','ticket'])q('DELETE FROM '+table+' WHERE member=?').run(r.member)
+         q('DELETE FROM session WHERE member=?').run(r.member)
        }else q('INSERT INTO profile(member,email) VALUES(?,?) ON CONFLICT(member) DO UPDATE SET email=excluded.email').run(r.member,r.email)
        q('DELETE FROM recovery WHERE member=?').run(r.member)
        db.exec('COMMIT')

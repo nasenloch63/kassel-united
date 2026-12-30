@@ -21,6 +21,7 @@ test('Profile, email confirmation, reset lifetime and session invalidation',asyn
   }
   const login={alias:'example',password:'ExamplePass123'},email='example@example.org'
   await call('register',login)
+  const initial=(await call('card')).code
   await call('profile',{group:'Schnelle Gruppe',city:'Kassel',instagram:'https://instagram.com/example'})
   assert.equal((await call('me')).info.city,'Kassel')
   await call('profile',{instagram:'https://example.org/a'},400)
@@ -40,4 +41,5 @@ test('Profile, email confirmation, reset lifetime and session invalidation',asyn
   await call('me',undefined,401)
   await call('login',login,401)
   await call('login',{...login,password:reset.password})
+  assert.equal((await call('card')).code,initial)
 })

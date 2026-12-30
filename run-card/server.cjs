@@ -162,7 +162,9 @@ function app({file, admin, origin, website, api, now = Date.now}) {
      if (!post && ['api/card','api/apple','api/google'].includes(name)) {
        const {alias}=query('SELECT alias FROM member WHERE id=? AND program=?').get(id,program)
        const days=query('SELECT day FROM stamp s JOIN run r ON s.run=r.id WHERE member=? ORDER BY day DESC').all(id).map(row=>row.day)
-       const ticket=query('SELECT code FROM ticket WHERE member=?').get(id)
+       const lookup=query('SELECT code FROM ticket WHERE member=?')
+       let ticket=lookup.get(id)
+       if(!ticket){assignCard(id);ticket=lookup.get(id)}
        // Old web clients use expires as a refresh timer. It does not expire the code.
        if(name!=='api/card'){
          const provider=name.slice(4)
