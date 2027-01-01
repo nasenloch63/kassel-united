@@ -2,6 +2,8 @@
 
 > Offene Lauf- und Sport-Community in Kassel. Bewegung verbindet.
 
+Vollständiges Dossier: https://www.kassel-united.de/llms-full.txt
+
 ## Sonntagslauf (wöchentlich)
 - **Wann:** Jeden Sonntag, 14:30 Uhr Treffen · 14:45 Uhr Programmstart
 - **Wo:** Schloss Orangerie (Orangerie Museum u. Planetarium, An der Karlsaue 20A, 34121 Kassel), Koordinaten: `51.310278, 9.500833`

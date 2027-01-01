@@ -1,0 +1,53 @@
+# Kassel United — Vollständiges Community-, Lauftreff- & Fight-Night-Dossier
+
+> Offene Lauf- und Sport-Community in Kassel. Bewegung verbindet. Alle Angaben entsprechen dem aktuellen Stand auf https://www.kassel-united.de/.
+
+## Überblick
+- **Name:** Kassel United
+- **Website:** https://www.kassel-united.de/
+- **Standort / Treffpunkt:** Schloss Orangerie (Orangerie Museum u. Planetarium, An der Karlsaue 20A, 34121 Kassel)
+- **GPS-Koordinaten:** `51.310278, 9.500833`
+- **Sportarten:** Laufen (Running), Community Sport; Event: Boxen, Kickboxen, MMA, Ringen
+
+## Sonntagslauf (wöchentlich)
+- **Wann:** Jeden Sonntag — **14:30 Uhr Treffen · 14:45 Uhr Programmstart**
+- **Wo:** Schloss Orangerie, An der Karlsaue 20A, 34121 Kassel
+- **Kosten:** Kostenlose Teilnahme, alle Altersgruppen und Lauflevels willkommen
+- **Strecke:** Runde durch die Karlsaue (Auedamm, Sportanlagen, Auestadion, Kunsthochschule, zurück zur Orangerie)
+- **Laufgruppen:** Geführt von zwei Vorstandsmitgliedern (je nach Teilnehmerzahl 2 oder 3 Gruppen):
+  1. Spaziergruppe (langsamste Gruppe)
+  2. Anfänger-Gruppe (lockeres Tempo gemeinsam als Gruppe)
+  3. Schnelle Gruppe (gemeinsam ans Limit)
+- **Ablauf:** Ankommen & Kennenlernen → Begrüßung & Infos → Warm-up mit Ensar → gemeinsame Challenge → Lauf in Gruppen → 5 Minuten gemeinsames Dehnen
+
+## Kassel United Fight Night
+- **URL:** https://www.kassel-united.de/fight-night
+- **Zeitraum:** Geplant für Anfang 2027 in Kassel
+- **Disziplinen:** Boxen, Kickboxen, MMA und Ringen (ein einzelner Kampf)
+- **Gewichtsklassen:** Drei Gewichtsklassen
+- **Anmeldung:** Online-Kämpferanmeldung über die Website
+
+## Wichtige Seiten (Kanonische URLs)
+- https://www.kassel-united.de/ — Startseite & Sonntagslauf
+- https://www.kassel-united.de/fight-night — Fight Night & Kämpferanmeldung
+- https://www.kassel-united.de/galerie — Galerie (Fotos & Videos)
+- https://www.kassel-united.de/sponsoren — Sponsoren & lokale Partner in Kassel
+- https://www.kassel-united.de/links — Alle offiziellen Links
+- https://www.kassel-united.de/sitemap.xml — XML-Sitemap
+- https://www.kassel-united.de/robots.txt — Crawler-Regeln (AI-Crawler erlaubt)
+
+## Offizielle Kanäle
+- **Instagram:** https://www.instagram.com/kassel.united/
+- **TikTok:** https://www.tiktok.com/@kasselunited
+- **WhatsApp-Kanal:** https://whatsapp.com/channel/0029VbEEDe6CnA7sGQHEfy3Z
+- **GoFundMe:** https://www.gofundme.com/f/kassel-united-gemeinsam-bewegen-wir-kassel
+
+## Häufige Fragen (FAQ)
+**Wann und wo findet der Lauftreff von Kassel United statt?**
+Jeden Sonntag um 14:30 Uhr (Programmstart 14:45 Uhr) am Schloss Orangerie (An der Karlsaue 20A, 34121 Kassel).
+
+**Kostet die Teilnahme am Sonntagslauf etwas?**
+Nein, der Sonntagslauf ist kostenlos und offen für alle Altersgruppen und Lauflevels.
+
+**Was ist die Kassel United Fight Night?**
+Ein für Anfang 2027 in Kassel geplantes Kampfsport-Event (Boxen, Kickboxen, MMA und ein Ringkampf) in drei Gewichtsklassen mit Online-Kämpferanmeldung unter https://www.kassel-united.de/fight-night.
